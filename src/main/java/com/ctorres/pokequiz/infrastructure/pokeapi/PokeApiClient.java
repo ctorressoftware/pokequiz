@@ -1,12 +1,15 @@
 package com.ctorres.pokequiz.infrastructure.pokeapi;
 
-import java.util.Optional;
+import java.net.URI;
+import java.util.Objects;
 
 import com.ctorres.pokequiz.infrastructure.pokeapi.dto.*;
+import org.jspecify.annotations.NonNull;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
 import com.ctorres.pokequiz.infrastructure.config.ApiConfig;
 import com.ctorres.pokequiz.infrastructure.pokeapi.exception.PokemonClientException;
 import com.ctorres.pokequiz.domain.exception.PokemonNotFoundException;
@@ -16,11 +19,11 @@ import com.ctorres.pokequiz.domain.exception.TypesNotFoundException;
 @Component
 public class PokeApiClient {
 
-    final private RestTemplate restTemplate;
-    final private ApiConfig apiConfig;
+    private final RestClient client;
+    private final ApiConfig apiConfig;
 
-    public PokeApiClient(RestTemplate restTemplate, ApiConfig apiConfig) {
-        this.restTemplate = restTemplate;
+    public PokeApiClient(RestClient client, ApiConfig apiConfig) {
+        this.client = client;
         this.apiConfig = apiConfig;
     }
 
@@ -30,7 +33,7 @@ public class PokeApiClient {
         try {
 
             if (name == null) {
-                throw new IllegalArgumentException("Must send a valid pokemon name.");
+                throw new IllegalArgumentException("Must send a valid Pokemon name.");
             }
 
             final String formattedName = name.toLowerCase().trim();
@@ -40,14 +43,13 @@ public class PokeApiClient {
                     + "/" 
                     + formattedName;
 
-            Optional<Pokemon> pokemon = Optional
-                    .ofNullable(restTemplate.getForObject(url, Pokemon.class));
+            ResponseEntity<Pokemon> response = getResponse(url, Pokemon.class);
 
-            if (pokemon.isEmpty()) {
-                throw new PokemonNotFoundException(name);
+            if (!response.hasBody()) {
+                throw new PokemonNotFoundException();
             }
 
-            return pokemon.get();
+            return response.getBody();
 
         } catch (RestClientException e) {
             throw new PokemonClientException();
@@ -63,18 +65,7 @@ public class PokeApiClient {
                     + apiConfig.getEndpointGetPokemon() 
                     + "?limit=1500";
 
-            Optional<GenericList> pokemonList = Optional
-                    .ofNullable(restTemplate.getForObject(url, GenericList.class));
-
-            if (pokemonList.isEmpty()) {
-                throw new PokemonClientException(url);
-            }
-
-            if (pokemonList.get().getResults().isEmpty()) {
-                throw new PokemonNotFoundException();
-            }
-
-            return pokemonList.get();
+            return getGenericList(url);
 
         } catch (RestClientException e) {
             throw new PokemonClientException();
@@ -89,18 +80,18 @@ public class PokeApiClient {
                     + apiConfig.getEndpointGetType() 
                     + "?limit=30";
 
-            Optional<GenericList> typeList = Optional
-                    .ofNullable(restTemplate.getForObject(url, GenericList.class));
+            ResponseEntity<GenericList> response = getResponse(url, GenericList.class);
 
-            if (typeList.isEmpty()) {
+            if (!response.hasBody()) {
                 throw new PokemonClientException(url);
             }
 
-            if (typeList.get().getResults().isEmpty()) {
+            if (Objects.requireNonNull(response.getBody()).getResults() == null
+                    || response.getBody().getResults().isEmpty()) {
                 throw new TypesNotFoundException();
             }
 
-            return typeList.get();
+            return response.getBody();
 
         } catch (RestClientException e) {
             throw new PokemonClientException();
@@ -115,14 +106,13 @@ public class PokeApiClient {
                     + "/" 
                     + typeName;
 
-            Optional<Type> type = Optional
-                    .ofNullable(restTemplate.getForObject(url, Type.class));
+            ResponseEntity<Type> response = getResponse(url, Type.class);
 
-            if (type.isEmpty()) {
+            if (!response.hasBody()) {
                 throw new TypesNotFoundException(typeName);
             }
 
-            return type.get();
+            return response.getBody();
 
         } catch (RestClientException e) {
             throw new PokemonClientException();
@@ -137,14 +127,13 @@ public class PokeApiClient {
                     + "/"
                     + pokemonName;
 
-            Optional<PokemonSpecie> pokemonSpecieData = Optional
-                    .ofNullable(restTemplate.getForObject(url, PokemonSpecie.class));
+            ResponseEntity<PokemonSpecie> response = getResponse(url, PokemonSpecie.class);
 
-            if (pokemonSpecieData.isEmpty()) {
+            if (!response.hasBody()) {
                 throw new PokemonSpecieNotFoundException(pokemonName);
             }
 
-            return pokemonSpecieData.get();
+            return response.getBody();
 
         } catch (RestClientException e) {
             throw new PokemonClientException();
@@ -157,18 +146,7 @@ public class PokeApiClient {
         try {
             String url = apiConfig.getBaseUrl() + apiConfig.getEndpointGetColors();
 
-            Optional<GenericList> pokemonList = Optional
-                    .ofNullable(restTemplate.getForObject(url, GenericList.class));
-
-            if (pokemonList.isEmpty()) {
-                throw new PokemonClientException(url);
-            }
-
-            if (pokemonList.get().getResults().isEmpty()) {
-                throw new PokemonNotFoundException();
-            }
-
-            return pokemonList.get();
+            return getGenericList(url);
 
         } catch (RestClientException e) {
             throw new PokemonClientException();
@@ -183,17 +161,38 @@ public class PokeApiClient {
                     + "/"
                     + evolutionId;
 
-            Optional<Evolution> evolutionChain = Optional
-                    .ofNullable(restTemplate.getForObject(url, Evolution.class));
+            ResponseEntity<Evolution> response = getResponse(url, Evolution.class);
 
-            if (evolutionChain.isEmpty()) {
+            if (!response.hasBody()) {
                 throw new PokemonClientException(url);
             }
 
-            return evolutionChain.get();
+            return response.getBody();
 
         } catch (RestClientException e) {
             throw new PokemonClientException();
         }
+    }
+
+    private @NonNull <T> ResponseEntity<T> getResponse(String url, Class<T> bodyType) {
+        return client.get()
+                .uri(URI.create(url))
+                .retrieve()
+                .toEntity(bodyType);
+    }
+
+    private GenericList getGenericList(String url) {
+        ResponseEntity<GenericList> response = getResponse(url, GenericList.class);
+
+        if (!response.hasBody()) {
+            throw new PokemonClientException(url);
+        }
+
+        if (Objects.requireNonNull(response.getBody()).getResults() == null
+                || response.getBody().getResults().isEmpty()) {
+            throw new PokemonNotFoundException();
+        }
+
+        return response.getBody();
     }
 }
