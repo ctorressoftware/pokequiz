@@ -17,7 +17,6 @@ import java.util.*;
 import static com.ctorres.pokequiz.support.QuizFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.mockito.ArgumentMatchers.*;
 
 class QuizOrchestratorTest {
     private final QuizRepository quizzes = mock(QuizRepository.class);

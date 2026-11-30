@@ -5,7 +5,6 @@ import com.ctorres.pokequiz.application.usecase.quiz.exception.*;
 import com.ctorres.pokequiz.application.usecase.quiz.model.*;
 import com.ctorres.pokequiz.domain.model.Question;
 import org.junit.jupiter.api.Test;
-import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import static com.ctorres.pokequiz.support.QuizFixtures.quiz;
