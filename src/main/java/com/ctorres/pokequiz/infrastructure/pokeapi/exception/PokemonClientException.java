@@ -9,4 +9,8 @@ public class PokemonClientException extends RuntimeException {
     public PokemonClientException(String url) {
         super("PokeAPI doesn't respond for url: " + url);
     }
+
+    public PokemonClientException(Throwable cause) {
+        super("PokeAPI doesn't respond correctly.", cause);
+    }
 }

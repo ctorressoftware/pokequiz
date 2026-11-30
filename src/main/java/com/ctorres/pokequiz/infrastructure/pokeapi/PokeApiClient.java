@@ -52,7 +52,7 @@ public class PokeApiClient {
             return response.getBody();
 
         } catch (RestClientException e) {
-            throw new PokemonClientException();
+            throw new PokemonClientException(e);
         }
 
     }
@@ -68,7 +68,7 @@ public class PokeApiClient {
             return getGenericList(url);
 
         } catch (RestClientException e) {
-            throw new PokemonClientException();
+            throw new PokemonClientException(e);
         }
     }
 
@@ -94,7 +94,7 @@ public class PokeApiClient {
             return response.getBody();
 
         } catch (RestClientException e) {
-            throw new PokemonClientException();
+            throw new PokemonClientException(e);
         }
     }
 
@@ -115,7 +115,7 @@ public class PokeApiClient {
             return response.getBody();
 
         } catch (RestClientException e) {
-            throw new PokemonClientException();
+            throw new PokemonClientException(e);
         }
     }
 
@@ -136,7 +136,7 @@ public class PokeApiClient {
             return response.getBody();
 
         } catch (RestClientException e) {
-            throw new PokemonClientException();
+            throw new PokemonClientException(e);
         }
     }
 
@@ -149,7 +149,7 @@ public class PokeApiClient {
             return getGenericList(url);
 
         } catch (RestClientException e) {
-            throw new PokemonClientException();
+            throw new PokemonClientException(e);
         }
     }
 
@@ -170,7 +170,7 @@ public class PokeApiClient {
             return response.getBody();
 
         } catch (RestClientException e) {
-            throw new PokemonClientException();
+            throw new PokemonClientException(e);
         }
     }
 
