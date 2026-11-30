@@ -8,16 +8,15 @@ import com.ctorres.pokequiz.application.port.in.quiz.generate.GenerateQuizResult
 import com.ctorres.pokequiz.application.port.in.quiz.getById.GetQuizByIdCommand;
 import com.ctorres.pokequiz.application.port.in.quiz.getById.GetQuizByIdResult;
 import com.ctorres.pokequiz.application.usecase.quiz.model.SubmittedUserAnswer;
+import com.ctorres.pokequiz.infrastructure.mapper.QuizMapper;
 import com.ctorres.pokequiz.infrastructure.mapper.UserMapper;
 import com.ctorres.pokequiz.infrastructure.web.api.ApiResponse;
 import com.ctorres.pokequiz.infrastructure.web.request.quiz.CreateQuizRequest;
 import com.ctorres.pokequiz.infrastructure.web.request.quiz.EvaluateAnswersRequest;
 import com.ctorres.pokequiz.infrastructure.web.request.quiz.GenerateQuizContentRequest;
-import com.ctorres.pokequiz.infrastructure.web.response.quiz.CreateQuizResponse;
+import com.ctorres.pokequiz.infrastructure.web.response.quiz.*;
 import com.ctorres.pokequiz.application.usecase.quiz.QuizOrchestrator;
 import com.ctorres.pokequiz.infrastructure.security.AuthUser;
-import com.ctorres.pokequiz.infrastructure.web.response.quiz.QuizDto;
-import com.ctorres.pokequiz.infrastructure.web.response.quiz.QuizResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,13 +30,14 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/quiz")
 public class QuizController {
-
     private final QuizOrchestrator quizOrchestrator;
     private final UserMapper userMapper;
+    private final QuizMapper mapper;
 
     public QuizController(QuizOrchestrator quizOrchestrator) {
         this.quizOrchestrator = quizOrchestrator;
         this.userMapper = new UserMapper();
+        this.mapper = new QuizMapper();
     }
 
     @PostMapping("/create")
@@ -73,18 +73,7 @@ public class QuizController {
 
         GenerateQuizResult result = quizOrchestrator.generateAndSaveContent(command);
 
-        return ResponseEntity.ok(ApiResponse.success(new QuizResponse(
-                new QuizDto(
-                        result.quiz().getId(),
-                        result.quiz().getStartDate(),
-                        result.quiz().getEndDate(),
-                        result.quiz().getState(),
-                        result.quiz().getDifficultLevel(),
-                        result.quiz().getQuestions(),
-                        result.quiz().getUser().username()
-                ),
-                result.result()
-        )));
+        return mapper.buildQuizResponse(result.quiz(), result.result());
     }
 
     @GetMapping("/getQuizById")
@@ -100,18 +89,7 @@ public class QuizController {
 
         GetQuizByIdResult result = quizOrchestrator.getQuizById(command);
 
-        return ResponseEntity.ok(ApiResponse.success(new QuizResponse(
-                new QuizDto(
-                        result.quiz().getId(),
-                        result.quiz().getStartDate(),
-                        result.quiz().getEndDate(),
-                        result.quiz().getState(),
-                        result.quiz().getDifficultLevel(),
-                        result.quiz().getQuestions(),
-                        result.quiz().getUser().username()
-                ),
-                result.result()
-        )));
+        return mapper.buildQuizResponse(result.quiz(), result.result());
     }
 
     @PostMapping("/completeQuizAnswers")
@@ -120,30 +98,18 @@ public class QuizController {
             @Valid @RequestBody EvaluateAnswersRequest request, // TODO: Configure @Valid in each request
             @AuthenticationPrincipal AuthUser user
     ) {
-        CompleteQuizCommand command = new CompleteQuizCommand(
-                request.quizId(),
-                request.answers().stream()
-                        .map(u -> new SubmittedUserAnswer(
-                                u.getQuestionId(),
-                                u.getDescription(),
-                                u.getValue()
-                        )).collect(Collectors.toSet()),
-                userMapper.map(user)
-        );
+        CompleteQuizResult result = quizOrchestrator
+                .completeQuizAnswers(new CompleteQuizCommand(
+                        request.quizId(),
+                        request.answers().stream()
+                                .map(u -> new SubmittedUserAnswer(
+                                        u.getQuestionId(),
+                                        u.getDescription(),
+                                        u.getValue()
+                                )).collect(Collectors.toSet()),
+                        userMapper.map(user)
+                ));
 
-        CompleteQuizResult result = quizOrchestrator.completeQuizAnswers(command);
-
-        return ResponseEntity.ok(ApiResponse.success(new QuizResponse(
-                new QuizDto(
-                        result.quiz().getId(),
-                        result.quiz().getStartDate(),
-                        result.quiz().getEndDate(),
-                        result.quiz().getState(),
-                        result.quiz().getDifficultLevel(),
-                        result.quiz().getQuestions(),
-                        result.quiz().getUser().username()
-                ),
-                result.result()
-        )));
+        return mapper.buildQuizResponse(result.quiz(), result.result());
     }
 }
