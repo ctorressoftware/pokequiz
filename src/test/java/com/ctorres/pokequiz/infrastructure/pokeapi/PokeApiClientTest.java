@@ -45,12 +45,24 @@ class PokeApiClientTest {
     @Test
     void normalizesPokemonNameAndDeserializesResponse() {
         expectJson("/pokemon/pikachu", """
-                {"id":25,"name":"pikachu","height":4,"weight":60,"base_experience":112}
-                """);
+            {
+                "id": 25,
+                "name": "pikachu",
+                "height": 4,
+                "weight": 60,
+                "base_experience": 112,
+                "is_default": true,
+                "order": 35
+            }
+            """);
+
         var pokemon = client.getPokemon("  PIKACHU  ");
+
         assertEquals(25, pokemon.getId());
         assertEquals("pikachu", pokemon.getName());
         assertEquals(112, pokemon.getBaseExperience());
+        assertTrue(pokemon.isDefault());
+        assertEquals(35, pokemon.getOrder());
     }
 
     @Test
