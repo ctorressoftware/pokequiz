@@ -32,7 +32,6 @@ public class DoesThePokemonEvolveGenerator implements EvolutionQuestionGenerator
         this.random = random;
     }
 
-    // TODO: REVIEW WITH POKEMON poochyena, to see why poochyena is the last evolution, according to the api.
     public GeneratedItem generate(Locale locale) {
 
         final List<Result> pokemonList = client.getAllPokemon().getResults();
