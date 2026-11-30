@@ -14,6 +14,6 @@ public record QuizDto(
         Instant endDate,
         QuizState state,
         DifficultLevel difficultLevel,
-        Set<Question> questions,
+        Set<QuestionDto> questions,
         String username
 ) {}
