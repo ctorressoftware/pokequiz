@@ -4,5 +4,5 @@ import com.ctorres.pokequiz.application.usecase.quiz.model.EvaluationResult;
 
 public record QuizResponse(
         QuizDto quiz,
-        EvaluationResult result
+        EvaluationResult evaluation
 ) {}
