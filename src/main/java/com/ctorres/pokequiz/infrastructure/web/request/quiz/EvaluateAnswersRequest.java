@@ -9,26 +9,25 @@ import jakarta.validation.constraints.NotNull;
 import java.util.Collection;
 import java.util.UUID;
 
-public final class EvaluateAnswersRequest {
-    @NotNull(message = "QuizId cannot be null")
-    private final UUID quizId;
-
-    @NotEmpty(message = "Invalid answers field")
-    private final Collection<@Valid UserAnswerDtoRequest> userAnswersDto; // TODO: Correct name.
-
+public record EvaluateAnswersRequest(
+        @NotNull(message = "QuizId cannot be null") UUID quizId,
+        @NotEmpty(message = "Invalid answers field") Collection<@Valid UserAnswerDtoRequest> answers
+) {
     @JsonCreator
     public EvaluateAnswersRequest(
             @JsonProperty("quizId") UUID quizId,
-            @JsonProperty("answers") Collection<UserAnswerDtoRequest> userAnswersDto) {
+            @JsonProperty("answers") Collection<UserAnswerDtoRequest> answers) {
         this.quizId = quizId;
-        this.userAnswersDto = userAnswersDto;
+        this.answers = answers;
     }
 
-    public UUID getQuizId() {
+    @Override
+    public UUID quizId() {
         return quizId;
     }
 
-    public Collection<UserAnswerDtoRequest> getUserAnswersDtos() {
-        return userAnswersDto;
+    @Override
+    public Collection<UserAnswerDtoRequest> answers() {
+        return answers;
     }
 }

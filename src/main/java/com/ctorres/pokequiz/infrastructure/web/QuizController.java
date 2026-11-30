@@ -121,8 +121,8 @@ public class QuizController {
             @AuthenticationPrincipal AuthUser user
     ) {
         CompleteQuizCommand command = new CompleteQuizCommand(
-                request.getQuizId(),
-                request.getUserAnswersDtos().stream()
+                request.quizId(),
+                request.answers().stream()
                         .map(u -> new SubmittedUserAnswer(
                                 u.getQuestionId(),
                                 u.getDescription(),
