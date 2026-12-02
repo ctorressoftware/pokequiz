@@ -1,7 +1,6 @@
 package com.ctorres.pokequiz.infrastructure.security;
 
 import com.ctorres.pokequiz.infrastructure.persistence.repository.SpringDataUserRepository;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -23,7 +22,12 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException(username));
 
         var auths = user.getRoles().stream()
-                .map(r -> new SimpleGrantedAuthority("ROLE_" + r.getName()))
+                .map(role -> new AuthUserRole(
+                        role.getId(),
+                        "ROLE_" + role.getName(), // TODO: check if it's better to write "ROLE_" directly in the AuthRole class
+                        role.getDescription(),
+                        role.isActive()
+                ))
                 .toList();
 
         return new AuthUser(
