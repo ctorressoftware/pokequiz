@@ -1,6 +1,7 @@
 package com.ctorres.pokequiz.infrastructure.security;
 
 import com.ctorres.pokequiz.infrastructure.persistence.repository.SpringDataUserRepository;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -15,7 +16,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         this.users = users;
     }
 
-    @Override
+    @Override @NullMarked
     public UserDetails loadUserByUsername(String username) {
 
         var user = users.findByUsernameAndActiveTrue(username)
