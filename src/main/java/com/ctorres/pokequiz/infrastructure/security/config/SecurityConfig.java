@@ -31,7 +31,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
     @Bean
     @Profile({Environment.QA, Environment.PROD})
-    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwt) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwt) {
         http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
@@ -39,6 +39,10 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/actuator/health",
+                                "/actuator/prometheus")
+                        .permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/auth/register",
@@ -52,7 +56,7 @@ public class SecurityConfig {
 
     @Bean
     @Profile(Environment.LOCAL)
-    SecurityFilterChain localFilterChain(HttpSecurity http, JwtAuthFilter jwt) throws Exception {
+    SecurityFilterChain localFilterChain(HttpSecurity http, JwtAuthFilter jwt) {
         http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
@@ -60,7 +64,8 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/actuator/health")
+                        .requestMatchers("/actuator/health",
+                                "/actuator/prometheus")
                         .permitAll()
                         .requestMatchers("/swagger-ui.html",
                                 "/swagger-ui/**",
@@ -114,7 +119,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+    AuthenticationManager authenticationManager(AuthenticationConfiguration config) {
         return config.getAuthenticationManager();
     }
 
