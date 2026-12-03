@@ -13,7 +13,7 @@ public class AuthUserRole implements GrantedAuthority {
 
     public AuthUserRole(UUID id, String name, String description, boolean active) {
         this.id = id;
-        this.name = name;
+        this.name = normalizeRole(name);
         this.description = description;
         this.active = active;
     }
@@ -33,5 +33,11 @@ public class AuthUserRole implements GrantedAuthority {
 
     public boolean isActive() {
         return active;
+    }
+
+    private String normalizeRole(String roleName) {
+        String ROLE_PREFIX = "ROLE_";
+        if (roleName.startsWith(ROLE_PREFIX)) return roleName;
+        return ROLE_PREFIX + roleName;
     }
 }
