@@ -16,20 +16,19 @@ public class CustomUserDetailsService implements UserDetailsService {
         this.users = users;
     }
 
-    @Override @NullMarked
+    @Override
+    @NullMarked
     public UserDetails loadUserByUsername(String username) {
 
         var user = users.findByUsernameAndActiveTrue(username)
                 .orElseThrow(() -> new UsernameNotFoundException(username));
 
-        var auths = user.getRoles().stream()
-                .map(role -> new AuthUserRole(
-                        role.getId(),
-                        "ROLE_" + role.getName(), // TODO: check if it's better to write "ROLE_" directly in the AuthRole class
-                        role.getDescription(),
-                        role.isActive()
-                ))
-                .toList();
+        var roles = user.getRoles().stream().map(role -> new AuthUserRole(
+                role.getId(),
+                role.getName(),
+                role.getDescription(),
+                role.isActive())
+        ).toList();
 
         return new AuthUser(
                 user.getId(),
@@ -39,6 +38,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 true,
                 true,
                 true,
-                auths);
+                roles
+        );
     }
 }
