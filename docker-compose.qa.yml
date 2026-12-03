@@ -32,5 +32,29 @@ services:
       DB_USER: pokequiz
       DB_PASSWORD: pokequiz
       TOKEN_SECRET: "VnR6sXhP9qB3xWnZkF2uYjP8lT3mS0eKpD6hN2wR4tL8xM5qG9rV7cZ1yH5uE4dJ"
+
+  prometheus:
+    image: prom/prometheus
+    container_name: pokequiz-qa-prometheus
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  grafana:
+    image: grafana/grafana
+    container_name: pokequiz-qa-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+
 volumes:
   pokequiz_qa_db:
+  prometheus_data:
+  grafana_data:
