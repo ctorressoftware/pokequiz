@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
 import java.util.Random;
+import java.util.random.RandomGenerator;
 
 @Configuration
 @ConfigurationProperties(prefix = "api")
@@ -91,6 +92,6 @@ public class ApiConfig {
 
     @Bean
     public Random random() {
-        return new Random();
+        return Random.from(RandomGenerator.getDefault());
     }
 }
