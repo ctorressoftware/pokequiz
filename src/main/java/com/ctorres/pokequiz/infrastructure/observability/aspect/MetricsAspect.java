@@ -5,6 +5,7 @@ import com.ctorres.pokequiz.application.port.out.MetricManager;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -12,6 +13,7 @@ import java.util.Map;
 
 @Aspect
 @Component
+@Order(100)
 public class MetricsAspect {
 
     private final MetricManager metricManager;
