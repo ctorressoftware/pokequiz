@@ -1,5 +1,6 @@
 package com.ctorres.pokequiz.application.usecase.quiz;
 
+import com.ctorres.pokequiz.application.annotation.Measured;
 import com.ctorres.pokequiz.application.usecase.quiz.model.GeneratedItem;
 import com.ctorres.pokequiz.application.usecase.quiz.exception.QuestionQuantityException;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ public class QuestionService {
         this.random = random;
     }
 
+    @Measured("pokequiz.quiz.generation")
     public List<GeneratedItem> generateQuestions(int questionsQuantity, Locale locale) {
 
         List<GeneratedItem> questions = new ArrayList<>();
