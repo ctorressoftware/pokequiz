@@ -1,5 +1,6 @@
 package com.ctorres.pokequiz.application.usecase.quiz.persistence;
 
+import com.ctorres.pokequiz.application.annotation.Measured;
 import com.ctorres.pokequiz.domain.model.Answer;
 import com.ctorres.pokequiz.domain.model.Question;
 import com.ctorres.pokequiz.domain.model.Quiz;
@@ -28,6 +29,7 @@ public class QuizContentPersister {
         this.questionPersister = questionPersister;
     }
 
+    @Measured("pokequiz.quiz.full.generation")
     private List<Question> createQuizContent(Quiz quiz, int questionsQuantity, Locale locale) {
 
         final var generated = questionService.generateQuestions(questionsQuantity, locale);
@@ -64,6 +66,7 @@ public class QuizContentPersister {
         }).toList();
     }
 
+    @Measured("pokequiz.quiz.content.persistence")
     public Collection<Question> createAndSaveQuizContent(Quiz quiz, int questionsQuantity, Locale locale) {
         quizStateService.claimGenerating(quiz);
         try {
