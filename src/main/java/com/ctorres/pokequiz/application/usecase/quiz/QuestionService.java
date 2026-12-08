@@ -22,7 +22,7 @@ public class QuestionService {
         this.random = random;
     }
 
-    @Measured("pokequiz.quiz.generation")
+    @Measured("pokequiz.questions.generation")
     public List<GeneratedItem> generateQuestions(int questionsQuantity, Locale locale) {
 
         List<GeneratedItem> questions = new ArrayList<>();
