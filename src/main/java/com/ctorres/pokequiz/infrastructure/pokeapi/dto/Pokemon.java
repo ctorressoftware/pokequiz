@@ -47,7 +47,6 @@ public class Pokemon {
     @JsonProperty("held_items")
     private List<HeldItem> heldItems;
 
-    // ---- ctors
     public Pokemon() { }
     public Pokemon(int id, String name, int baseExperience, int height, boolean isDefault, int order, int weight,
                    List<AbilitySlot> abilities, Cries cries, List<FormRef> forms, List<GameIndex> gameIndices,
@@ -117,8 +116,6 @@ public class Pokemon {
     public List<HeldItem> getHeldItems() { return heldItems; }
     public void setHeldItems(List<HeldItem> heldItems) { this.heldItems = heldItems; }
 
-    /* ===================== CLASES INTERNAS PÚBLICAS ===================== */
-
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class NamedAPIResource {
         private String name;
@@ -175,7 +172,6 @@ public class Pokemon {
         public FormRef(String name, String url) { super(name, url); }
     }
 
-    // ============== ABILITIES ==============
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class AbilitySlot {
         private AbilityRef ability;
@@ -198,7 +194,6 @@ public class Pokemon {
         public void setSlot(int slot) { this.slot = slot; }
     }
 
-    // ============== CRIES ==============
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Cries {
         private String latest;
@@ -213,7 +208,6 @@ public class Pokemon {
         public void setLegacy(String legacy) { this.legacy = legacy; }
     }
 
-    // ============== GAME INDICES ==============
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class GameIndex {
         @JsonProperty("game_index")
@@ -231,7 +225,6 @@ public class Pokemon {
         public void setVersion(VersionRef version) { this.version = version; }
     }
 
-    // ============== MOVES ==============
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class MoveEntry {
         private MoveRef move;
@@ -281,7 +274,6 @@ public class Pokemon {
         public void setVersionGroup(VersionGroupRef versionGroup) { this.versionGroup = versionGroup; }
     }
 
-    // ============== STATS ==============
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class StatRef extends NamedAPIResource {
         public StatRef() { super(); }
@@ -309,7 +301,6 @@ public class Pokemon {
         public void setStat(StatRef stat) { this.stat = stat; }
     }
 
-    // ============== HELD ITEMS ==============
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class HeldItem {
         private NamedAPIResource item;
@@ -342,7 +333,6 @@ public class Pokemon {
         public void setVersion(VersionRef version) { this.version = version; }
     }
 
-    // ============== PAST ABILITIES/TYPES ==============
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class PastAbility {
         private List<AbilitySlot> abilities;
@@ -375,7 +365,6 @@ public class Pokemon {
         public void setTypes(List<TypeSlot> types) { this.types = types; }
     }
 
-    // ============== TYPES (slot + type ref) ==============
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class TypeSlot {
         private int slot;
@@ -390,11 +379,9 @@ public class Pokemon {
         public void setType(NamedAPIResource type) { this.type = type; }
     }
 
-    // ============== SPRITES (incluye "other") ==============
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Sprites {
 
-        // Campos comunes (pueden o no venir en el JSON dependiendo de la fuente)
         @JsonProperty("back_default")
         private String backDefault;
         @JsonProperty("back_female")
@@ -412,7 +399,6 @@ public class Pokemon {
         @JsonProperty("front_shiny_female")
         private String frontShinyFemale;
 
-        // Nodo "other" con subgrupos (dream_world, home, official-artwork, showdown)
         private OtherSprites other;
 
         public Sprites() { }
