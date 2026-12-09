@@ -1,12 +1,14 @@
 package com.ctorres.pokequiz.infrastructure.observability.adapter;
 
 import com.ctorres.pokequiz.application.port.out.MetricManager;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.function.DoubleSupplier;
 
 @Component
 public class MicrometerMetricManager implements MetricManager {
@@ -26,15 +28,27 @@ public class MicrometerMetricManager implements MetricManager {
     public void recordTime(
             String name,
             Duration duration,
-            Map<String, String> tags
-    ) {
+            Map<String, String> tags) {
         registry.timer(name, toTags(tags)).record(duration);
     }
 
     @Override
-    public void recordValue(String name, double value,
-                            Map<String, String> tags) {
+    public void recordValue(
+            String name,
+            double value,
+            Map<String, String> tags) {
         registry.summary(name, toTags(tags)).record(value);
+    }
+
+    @Override
+    public void registerGauge(
+            String name,
+            DoubleSupplier supplier,
+            Map<String, String> tags) {
+        Gauge.builder(name, supplier, DoubleSupplier::getAsDouble)
+                .tags(toTags(tags))
+                .strongReference(true)
+                .register(registry);
     }
 
     private Iterable<Tag> toTags(Map<String, String> tags) {
