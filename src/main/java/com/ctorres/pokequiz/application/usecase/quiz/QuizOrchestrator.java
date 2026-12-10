@@ -41,6 +41,7 @@ public class QuizOrchestrator
     private final DifficultLevelRepository difficultLevelRepository;
     private final UserRepository userRepository;
     private final StateRepository stateRepository;
+    private final MetricManager metricManager;
 
     public QuizOrchestrator(
             EvaluatableQuestionAssembler evaluatableQuestionAssembler,
@@ -52,7 +53,8 @@ public class QuizOrchestrator
             QuizRepository quizRepository,
             DifficultLevelRepository difficultLevelRepository,
             UserRepository userRepository,
-            StateRepository stateRepository) {
+            StateRepository stateRepository,
+            MetricManager metricManager) {
         this.evaluatableQuestionAssembler = evaluatableQuestionAssembler;
         this.quizEvaluationCore = quizEvaluationCore;
         this.quizContentPersister = quizContentPersister;
@@ -63,6 +65,7 @@ public class QuizOrchestrator
         this.difficultLevelRepository = difficultLevelRepository;
         this.userRepository = userRepository;
         this.stateRepository = stateRepository;
+        this.metricManager = metricManager;
     }
 
     @Transactional
@@ -121,6 +124,8 @@ public class QuizOrchestrator
                 .createAndSaveQuizContent(quiz, questionsQuantity, command.locale());
 
         quiz.getQuestions().addAll(insertedQuestions);
+
+        //metricManager.increment("pokequiz.saved.quiz", );
 
         return new GenerateQuizResult(quiz, null);
     }
