@@ -2,6 +2,7 @@ package com.ctorres.pokequiz.application.usecase.quiz;
 
 import java.util.*;
 
+import com.ctorres.pokequiz.application.annotation.Measured;
 import com.ctorres.pokequiz.application.port.in.quiz.complete.CompleteQuizCommand;
 import com.ctorres.pokequiz.application.port.in.quiz.complete.CompleteQuizResult;
 import com.ctorres.pokequiz.application.port.in.quiz.complete.CompleteQuizUseCase;
@@ -68,6 +69,7 @@ public class QuizOrchestrator
         this.metricManager = metricManager;
     }
 
+    @Measured("pokequiz.quiz.creation.duration")
     @Transactional
     public CreateQuizResult createQuiz(CreateQuizCommand command) {
         var user = userRepository.getReferenceById(command.user().id());
@@ -77,6 +79,12 @@ public class QuizOrchestrator
         var quiz = Quiz.create(state, difficult, user);
 
         var inserted = quizRepository.save(quiz);
+
+        metricManager.increment(
+                "pokequiz.quiz.created",
+                Map.of("difficulty", difficult.description())
+        );
+
         return new CreateQuizResult(inserted.getId());
     }
 
@@ -103,6 +111,7 @@ public class QuizOrchestrator
         return new GetQuizByIdResult(quiz, null);
     }
 
+    @Measured("pokequiz.quiz.generation.duration")
     @Transactional(propagation = Propagation.NEVER)
     public GenerateQuizResult generateAndSaveContent(GenerateQuizCommand command) {
         final UUID quizId = command.quizId();
@@ -125,11 +134,15 @@ public class QuizOrchestrator
 
         quiz.getQuestions().addAll(insertedQuestions);
 
-        //metricManager.increment("pokequiz.saved.quiz", );
+        metricManager.increment(
+                "pokequiz.quiz.generated",
+                Map.of("difficulty", quiz.getDifficultLevel().description())
+        );
 
         return new GenerateQuizResult(quiz, null);
     }
 
+    @Measured("pokequiz.quiz.completion.duration")
     @Transactional
     public CompleteQuizResult completeQuizAnswers(CompleteQuizCommand command) {
         final var quizId = command.quizId();
@@ -161,6 +174,12 @@ public class QuizOrchestrator
         userAnswerAssembler.applyToQuiz(quiz, userAnswersByQuestionId);
         userAnswerRepository.saveAll(new ArrayList<>(userAnswersByQuestionId.values()));
         quizStateService.markCompleted(quiz);
+
+        // TODO: add summary distribution with quizzes evaluations
+        metricManager.increment(
+                "pokequiz.quiz.completed",
+                Map.of("difficulty", quiz.getDifficultLevel().description())
+        );
 
         return getQuizResult(quiz);
     }
