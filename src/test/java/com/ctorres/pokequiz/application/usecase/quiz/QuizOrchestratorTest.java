@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 import static com.ctorres.pokequiz.support.QuizFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 class QuizOrchestratorTest {
@@ -26,9 +28,10 @@ class QuizOrchestratorTest {
     private final UserAnswerRepository answers = mock(UserAnswerRepository.class);
     private final QuizContentPersister content = mock(QuizContentPersister.class);
     private final QuizStateService transitions = mock(QuizStateService.class);
+    private final MetricManager metricManager = mock(MetricManager.class);
     private final QuizOrchestrator orchestrator = new QuizOrchestrator(
             new EvaluatableQuestionAssembler(), new QuizEvaluationCore(), content,
-            transitions, new UserAnswerAssembler(), answers, quizzes, difficulties, users, states);
+            transitions, new UserAnswerAssembler(), answers, quizzes, difficulties, users, states, metricManager);
 
     @Test
     void createsQuizWithRequestedDifficultyAndOwner() {

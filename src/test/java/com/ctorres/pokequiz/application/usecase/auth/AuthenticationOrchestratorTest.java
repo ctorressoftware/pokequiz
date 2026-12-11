@@ -14,6 +14,9 @@ import java.util.*;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class AuthenticationOrchestratorTest {
@@ -25,8 +28,9 @@ class AuthenticationOrchestratorTest {
     private final TokenIssuer access = mock(TokenIssuer.class);
     private final RefreshTokenIssuer refresh = mock(RefreshTokenIssuer.class);
     private final Authenticator authenticator = mock(Authenticator.class);
+    private final MetricManager metricManager = mock(MetricManager.class);
     private final AuthenticationOrchestrator orchestrator = new AuthenticationOrchestrator(
-            users, roles, tokens, encoder, access, refresh, clock, authenticator);
+            users, roles, tokens, encoder, access, refresh, clock, authenticator, metricManager);
     private final User user = User.create("alice", "encoded");
     private final Role role = new Role(UUID.randomUUID(), "USER", "Normal user", true);
 
