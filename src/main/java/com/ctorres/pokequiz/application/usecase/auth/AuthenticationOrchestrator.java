@@ -23,6 +23,7 @@ import java.security.MessageDigest;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,6 +37,7 @@ public class AuthenticationOrchestrator
     private final RoleRepository roleRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
+    private final MetricManager metricManager;
 
     public AuthenticationOrchestrator(
             UserRepository userRepository,
@@ -45,7 +47,8 @@ public class AuthenticationOrchestrator
             TokenIssuer tokenIssuer,
             RefreshTokenIssuer refreshTokenIssuer,
             Clock clock,
-            Authenticator authenticationService
+            Authenticator authenticationService,
+            MetricManager metricManager
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -55,6 +58,7 @@ public class AuthenticationOrchestrator
         this.refreshTokenIssuer = refreshTokenIssuer;
         this.clock = clock;
         this.authenticationService = authenticationService;
+        this.metricManager = metricManager;
     }
 
     private boolean isStrongPassword(String password) {
@@ -91,6 +95,12 @@ public class AuthenticationOrchestrator
                         .collect(Collectors.toList()));
 
         var refreshToken = refreshTokenIssuer.issueRefreshToken(user, command.ip(), command.userAgent());
+
+        metricManager.increment(
+                "pokequiz.users.total_registered",
+                Map.of("role", roleUser.name())
+        );
+
         return RegisterResult.of(access, refreshToken.value());
     }
 
