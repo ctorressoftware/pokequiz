@@ -1,4 +1,4 @@
-package com.ctorres.pokequiz.application.port.in.auth.register;
+package com.ctorres.pokequiz.application.port.in.user.register;
 
 import jakarta.validation.Valid;
 

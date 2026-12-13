@@ -3,54 +3,32 @@ package com.ctorres.pokequiz.application.usecase.auth;
 import com.ctorres.pokequiz.application.port.in.auth.login.LoginCommand;
 import com.ctorres.pokequiz.application.port.in.auth.logout.LogoutCommand;
 import com.ctorres.pokequiz.application.port.in.auth.refresh.RefreshCommand;
-import com.ctorres.pokequiz.application.port.in.auth.register.RegisterCommand;
 import com.ctorres.pokequiz.application.port.out.*;
 import com.ctorres.pokequiz.application.usecase.auth.exception.*;
 import com.ctorres.pokequiz.domain.model.auth.Role;
 import com.ctorres.pokequiz.domain.model.auth.User;
 import org.junit.jupiter.api.Test;
+
 import java.time.*;
 import java.util.*;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class AuthenticationOrchestratorTest {
     private final Clock clock = Clock.fixed(Instant.parse("2026-01-01T12:00:00Z"), ZoneOffset.UTC);
     private final UserRepository users = mock(UserRepository.class);
-    private final RoleRepository roles = mock(RoleRepository.class);
     private final RefreshTokenRepository tokens = mock(RefreshTokenRepository.class);
-    private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final TokenIssuer access = mock(TokenIssuer.class);
     private final RefreshTokenIssuer refresh = mock(RefreshTokenIssuer.class);
     private final Authenticator authenticator = mock(Authenticator.class);
-    private final MetricManager metricManager = mock(MetricManager.class);
     private final AuthenticationOrchestrator orchestrator = new AuthenticationOrchestrator(
-            users, roles, tokens, encoder, access, refresh, clock, authenticator, metricManager);
+            users, tokens, access, refresh, clock, authenticator);
     private final User user = User.create("alice", "encoded");
     private final Role role = new Role(UUID.randomUUID(), "USER", "Normal user", true);
-
-    @Test
-    void rejectsWeakPasswordBeforeWriting() {
-        assertThrows(WeakPasswordException.class, () -> orchestrator.register(new RegisterCommand("alice", "weak", "ip", "agent")));
-        verifyNoInteractions(users, roles, tokens, encoder, access, refresh);
-    }
-
-    @Test
-    void registersWithEncodedPasswordAndUserRole() {
-        when(encoder.encode("Strong123!")).thenReturn("encoded");
-        when(roles.findByName("USER")).thenReturn(Optional.of(role));
-        when(access.issueAccessToken(any(), eq("alice"), eq(List.of("ROLE_USER")))).thenReturn("access");
-        when(refresh.issueRefreshToken(any(User.class), eq("ip"), eq("agent"))).thenReturn(new RefreshToken("hash", "refresh"));
-        var result = orchestrator.register(new RegisterCommand("alice", "Strong123!", "ip", "agent"));
-        assertEquals("access", result.accessToken());
-        assertEquals("refresh", result.refreshToken());
-        verify(users).save(argThat(u -> u.username().equals("alice") && u.passwordHash().equals("encoded") && u.roles().contains(role)));
-    }
 
     @Test
     void loginIssuesRefreshTokenForAuthenticatedUser() {
@@ -77,7 +55,7 @@ class AuthenticationOrchestratorTest {
 
     @Test
     void rejectsInvalidRefreshToken() {
-        when(tokens.findByTokenHashAndRevokedAtIsNullAndExpiresAtAfter(hash("old"), now())).thenReturn(Optional.empty());
+        when(tokens.findByTokenHashAndRevokedAtIsNullAndExpiresAtAfter(hash(), now())).thenReturn(Optional.empty());
         assertThrows(InvalidRefreshTokenException.class, () -> orchestrator.refresh(new RefreshCommand("old", "ip", "agent")));
         verifyNoInteractions(users, refresh, access);
     }
@@ -85,7 +63,7 @@ class AuthenticationOrchestratorTest {
     @Test
     void rejectsInactiveUserDuringRefresh() {
         var old = oldToken();
-        when(tokens.findByTokenHashAndRevokedAtIsNullAndExpiresAtAfter(hash("old"), now())).thenReturn(Optional.of(old));
+        when(tokens.findByTokenHashAndRevokedAtIsNullAndExpiresAtAfter(hash(), now())).thenReturn(Optional.of(old));
         when(users.getById(user.id())).thenReturn(User.restore(user.id(), user.username(), user.passwordHash(), false, Set.of()));
         assertThrows(InactiveUserException.class, () -> orchestrator.refresh(new RefreshCommand("old", "ip", "agent")));
         verifyNoInteractions(access, refresh);
@@ -96,7 +74,7 @@ class AuthenticationOrchestratorTest {
     void rotatesRefreshTokenAndPersistsRevocation() {
         user.roles().add(role);
         var old = oldToken();
-        when(tokens.findByTokenHashAndRevokedAtIsNullAndExpiresAtAfter(hash("old"), now())).thenReturn(Optional.of(old));
+        when(tokens.findByTokenHashAndRevokedAtIsNullAndExpiresAtAfter(hash(), now())).thenReturn(Optional.of(old));
         when(users.getById(user.id())).thenReturn(user);
         when(access.issueAccessToken(user.id(), user.username(), List.of("ROLE_USER"))).thenReturn("access");
         when(refresh.issueRefreshToken(user, "ip", "agent")).thenReturn(new RefreshToken("new-hash", "new-value"));
@@ -110,23 +88,45 @@ class AuthenticationOrchestratorTest {
 
     @Test
     void logoutRevokesByHashNotRawToken() {
-        when(tokens.revokeByHash(hash("old"))).thenReturn(1);
-        assertTrue(orchestrator.logout(new LogoutCommand("old")).revoked());
-        verify(tokens).revokeByHash(hash("old"));
+        when(tokens.revokeByHash(hash())).thenReturn(1);
+        assertTrue(orchestrator.logout(
+                new LogoutCommand("old")
+        ).revoked());
+        verify(tokens).revokeByHash(hash());
     }
 
     @Test
     void logoutReturnsFalseWhenNothingRevoked() {
-        when(tokens.revokeByHash(hash("old"))).thenReturn(0);
-        assertFalse(orchestrator.logout(new LogoutCommand("old")).revoked());
+        when(tokens.revokeByHash(hash())).thenReturn(0);
+        assertFalse(orchestrator.logout(
+                new LogoutCommand("old")
+        ).revoked());
     }
 
-    private OffsetDateTime now() { return OffsetDateTime.now(clock); }
-    private com.ctorres.pokequiz.domain.model.auth.RefreshToken oldToken() {
-        return com.ctorres.pokequiz.domain.model.auth.RefreshToken.create(user.id(), hash("old"), now().minusDays(1), now().plusDays(1), "ip", "agent");
+    private OffsetDateTime now() {
+        return OffsetDateTime.now(clock);
     }
-    private static String hash(String value) {
-        try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8))); }
-        catch (Exception e) { throw new AssertionError(e); }
+
+    private com.ctorres.pokequiz.domain.model.auth.RefreshToken oldToken() {
+        return com.ctorres.pokequiz.domain.model.auth.RefreshToken.create(
+                user.id(),
+                hash(),
+                now().minusDays(1),
+                now().plusDays(1),
+                "ip",
+                "agent"
+        );
+    }
+
+    private static String hash() {
+        try {
+            return HexFormat.of().formatHex(
+                    MessageDigest
+                            .getInstance("SHA-256")
+                            .digest("old".getBytes(StandardCharsets.UTF_8))
+            );
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
     }
 }

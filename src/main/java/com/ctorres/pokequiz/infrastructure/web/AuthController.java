@@ -3,9 +3,10 @@ package com.ctorres.pokequiz.infrastructure.web;
 import com.ctorres.pokequiz.application.port.in.auth.login.LoginCommand;
 import com.ctorres.pokequiz.application.port.in.auth.logout.LogoutCommand;
 import com.ctorres.pokequiz.application.port.in.auth.refresh.RefreshCommand;
-import com.ctorres.pokequiz.application.port.in.auth.register.RegisterCommand;
+import com.ctorres.pokequiz.application.port.in.user.register.RegisterCommand;
 import com.ctorres.pokequiz.infrastructure.web.api.ApiResponse;
 import com.ctorres.pokequiz.application.usecase.auth.AuthenticationOrchestrator;
+import com.ctorres.pokequiz.application.usecase.user.UserService;
 import com.ctorres.pokequiz.infrastructure.web.request.auth.LoginRequest;
 import com.ctorres.pokequiz.infrastructure.web.request.auth.RefreshRequest;
 import com.ctorres.pokequiz.infrastructure.web.request.auth.RegisterRequest;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthenticationOrchestrator auth;
+    private final UserService userService;
 
-    public AuthController(AuthenticationOrchestrator auth) {
+    public AuthController(AuthenticationOrchestrator auth, UserService userService) {
         this.auth = auth;
+        this.userService = userService;
     }
 
     @PostMapping("/register")
@@ -31,7 +34,7 @@ public class AuthController {
             @RequestHeader(value = "X-Forwarded-For", required = false) String xff,
             HttpServletRequest http) {
         var ip = xff != null ? xff : http.getRemoteAddr();
-        var response = auth.register(new RegisterCommand(
+        var response = userService.register(new RegisterCommand(
                 req.getUsername(),
                 req.getPassword(),
                 ip,

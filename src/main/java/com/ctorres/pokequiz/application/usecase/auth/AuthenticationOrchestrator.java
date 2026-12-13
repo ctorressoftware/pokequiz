@@ -9,9 +9,6 @@ import com.ctorres.pokequiz.application.port.in.auth.logout.LogoutUseCase;
 import com.ctorres.pokequiz.application.port.in.auth.refresh.RefreshCommand;
 import com.ctorres.pokequiz.application.port.in.auth.refresh.RefreshResult;
 import com.ctorres.pokequiz.application.port.in.auth.refresh.RefreshUseCase;
-import com.ctorres.pokequiz.application.port.in.auth.register.RegisterCommand;
-import com.ctorres.pokequiz.application.port.in.auth.register.RegisterResult;
-import com.ctorres.pokequiz.application.port.in.auth.register.RegisterUseCase;
 import com.ctorres.pokequiz.application.port.out.*;
 import com.ctorres.pokequiz.domain.model.auth.User;
 import com.ctorres.pokequiz.application.usecase.auth.exception.*;
@@ -23,90 +20,36 @@ import java.security.MessageDigest;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.HexFormat;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
 public class AuthenticationOrchestrator
-        implements LoginUseCase, RegisterUseCase, RefreshUseCase, LogoutUseCase {
+        implements LoginUseCase, RefreshUseCase, LogoutUseCase {
     private final Authenticator authenticationService;
     private final Clock clock;
     private final TokenIssuer tokenIssuer;
     private final RefreshTokenIssuer refreshTokenIssuer;
-    private final PasswordEncoder passwordEncoder;
-    private final RoleRepository roleRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
-    private final MetricManager metricManager;
 
     public AuthenticationOrchestrator(
             UserRepository userRepository,
-            RoleRepository roleRepository,
             RefreshTokenRepository refreshTokenRepository,
-            PasswordEncoder passwordEncoder,
             TokenIssuer tokenIssuer,
             RefreshTokenIssuer refreshTokenIssuer,
             Clock clock,
-            Authenticator authenticationService,
-            MetricManager metricManager
+            Authenticator authenticationService
     ) {
         this.userRepository = userRepository;
-        this.roleRepository = roleRepository;
         this.refreshTokenRepository = refreshTokenRepository;
-        this.passwordEncoder = passwordEncoder;
         this.tokenIssuer = tokenIssuer;
         this.refreshTokenIssuer = refreshTokenIssuer;
         this.clock = clock;
         this.authenticationService = authenticationService;
-        this.metricManager = metricManager;
-    }
-
-    private boolean isStrongPassword(String password) {
-        final int MIN_LENGTH = 8;
-        final String SPECIAL_CHARACTERS_REGEX = "[^a-zA-Z0-9\\s]";
-
-        if (password.length() < MIN_LENGTH) return false;
-        if (!hasNoEmojis(password)) return false;
-        if (password.codePoints().noneMatch(Character::isUpperCase)) return false;
-        if (password.codePoints().noneMatch(Character::isLowerCase)) return false;
-        if (password.codePoints().noneMatch(Character::isDigit)) return false;
-        return password.codePoints().anyMatch(c ->
-                Character.toString(c).matches(SPECIAL_CHARACTERS_REGEX));
-    }
-
-    private boolean hasNoEmojis(String text) {
-        return text.codePoints().noneMatch(cp ->
-                Character.isEmoji(cp) && !Character.isDigit(cp) && !Character.isLetter(cp));
-    }
-
-    @Transactional
-    public RegisterResult register(RegisterCommand command) {
-        if (!isStrongPassword(command.password())) throw new WeakPasswordException();
-        var user = User.create(command.username(), passwordEncoder.encode(command.password()));
-        var roleUser = roleRepository.findByName("USER")
-                .orElseThrow(() -> new IllegalStateException("Role USER not seeded"));
-        user.roles().add(roleUser);
-        userRepository.save(user);
-        var access = tokenIssuer.issueAccessToken(
-                user.id(),
-                user.username(),
-                user.roles().stream()
-                        .map(role -> "ROLE_" + role.name())
-                        .collect(Collectors.toList()));
-
-        var refreshToken = refreshTokenIssuer.issueRefreshToken(user, command.ip(), command.userAgent());
-
-        metricManager.increment(
-                "pokequiz.users.total_registered",
-                Map.of("role", roleUser.name())
-        );
-
-        return RegisterResult.of(access, refreshToken.value());
     }
 
     @Transactional
     public LoginResult login(LoginCommand command) {
-
         AccessToken accessToken = authenticationService
                 .authenticate(command.username(), command.rawPassword());
         User user = userRepository.getByUsername(command.username());
