@@ -13,7 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/auth/sessions")
 public class AuthController {
 
     private final AuthenticationOrchestrator auth;
@@ -22,7 +22,7 @@ public class AuthController {
         this.auth = auth;
     }
 
-    @PostMapping("/login")
+    @PostMapping
     public ResponseEntity<ApiResponse<TokenResponse>> login(
             @RequestBody LoginRequest req,
             @RequestHeader(value = "User-Agent", required = false) String ua,
@@ -43,7 +43,7 @@ public class AuthController {
         ));
     }
 
-    @PostMapping("/refresh")
+    @PutMapping("/current")
     public ResponseEntity<ApiResponse<TokenResponse>> refresh(
             @RequestBody RefreshRequest req,
             @RequestHeader(value = "User-Agent", required = false) String ua,
@@ -63,7 +63,7 @@ public class AuthController {
         ));
     }
 
-    @PostMapping("/logout")
+    @DeleteMapping("/current")
     public ResponseEntity<ApiResponse<Void>> logout(@RequestBody RefreshRequest req) {
         auth.logout(new LogoutCommand(req.getRefreshToken()));
         return ResponseEntity.ok(ApiResponse.success(null));
