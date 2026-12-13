@@ -176,13 +176,20 @@ public class QuizOrchestrator
         userAnswerRepository.saveAll(new ArrayList<>(userAnswersByQuestionId.values()));
         quizStateService.markCompleted(quiz);
 
-        // TODO: add summary distribution with quizzes evaluations
         metricManager.increment(
                 "pokequiz.quiz.completed",
                 Map.of("difficulty", quiz.getDifficultLevel().description())
         );
 
-        return getQuizResult(quiz);
+        CompleteQuizResult result = getQuizResult(quiz);
+
+        metricManager.recordValue(
+                "pokequiz.quiz.score",
+                result.result().score(),
+                Map.of("difficulty", result.quiz().getDifficultLevel().description())
+        );
+
+        return result;
     }
 
     private CompleteQuizResult getQuizResult(Quiz quiz) {
