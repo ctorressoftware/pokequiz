@@ -28,7 +28,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/quiz")
+@RequestMapping("/quizzes")
 public class QuizController {
     private final QuizOrchestrator quizOrchestrator;
     private final UserMapper userMapper;
@@ -40,13 +40,11 @@ public class QuizController {
         this.mapper = new QuizMapper();
     }
 
-    @PostMapping("/create")
     @PreAuthorize("hasRole('USER')")
+    @PostMapping
     public ResponseEntity<ApiResponse<CreateQuizResponse>> createQuiz(
             @RequestBody CreateQuizRequest request,
-            @AuthenticationPrincipal AuthUser user
-    ) {
-
+            @AuthenticationPrincipal AuthUser user) {
         var result = quizOrchestrator.createQuiz(new CreateQuizCommand(
                 request.getDifficultLevelId(),
                 userMapper.map(user)
@@ -57,13 +55,12 @@ public class QuizController {
         ));
     }
 
-    @PostMapping("/generateAndSaveContent")
     @PreAuthorize("hasRole('USER')")
+    @PostMapping("/generation")
     public ResponseEntity<ApiResponse<QuizResponse>> generateAndSaveContent(
             @RequestBody GenerateQuizContentRequest request,
             @RequestHeader(name = "Accept-Language", required = false) Locale locale,
-            @AuthenticationPrincipal AuthUser user
-    ) {
+            @AuthenticationPrincipal AuthUser user) {
         GenerateQuizCommand command = new GenerateQuizCommand(
                 request.getQuizId(),
                 request.getQuestionsQuantity(),
@@ -76,12 +73,11 @@ public class QuizController {
         return mapper.buildQuizResponse(result.quiz(), result.result());
     }
 
-    @GetMapping("/getQuizById")
     @PreAuthorize("hasRole('USER')")
+    @GetMapping("/{quizId}")
     public ResponseEntity<ApiResponse<QuizResponse>> getQuizById(
-            @RequestParam UUID quizId,
-            @AuthenticationPrincipal AuthUser user
-    ) {
+            @PathVariable UUID quizId,
+            @AuthenticationPrincipal AuthUser user) {
         GetQuizByIdCommand command = new GetQuizByIdCommand(
                 quizId,
                 userMapper.map(user)
@@ -92,12 +88,11 @@ public class QuizController {
         return mapper.buildQuizResponse(result.quiz(), result.result());
     }
 
-    @PostMapping("/completeQuizAnswers")
     @PreAuthorize("hasRole('USER')")
+    @PostMapping("/completion")
     public ResponseEntity<ApiResponse<QuizResponse>> completeQuizAnswers(
-            @Valid @RequestBody EvaluateAnswersRequest request, // TODO: Configure @Valid in each request
-            @AuthenticationPrincipal AuthUser user
-    ) {
+            @Valid @RequestBody EvaluateAnswersRequest request,
+            @AuthenticationPrincipal AuthUser user) {
         CompleteQuizResult result = quizOrchestrator
                 .completeQuizAnswers(new CompleteQuizCommand(
                         request.quizId(),
