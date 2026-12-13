@@ -88,6 +88,7 @@ public class QuizOrchestrator
         return new CreateQuizResult(inserted.getId());
     }
 
+    @Measured("pokequiz.quiz.get.duration")
     public GetQuizByIdResult getQuizById(GetQuizByIdCommand command) {
 
         if (command.quizId() == null) {
