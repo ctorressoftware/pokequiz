@@ -133,6 +133,12 @@ public class QuizOrchestrator
         var insertedQuestions = quizContentPersister
                 .createAndSaveQuizContent(quiz, questionsQuantity, command.locale());
 
+        metricManager.recordValue(
+                "pokequiz.quiz.questions",
+                insertedQuestions.size(),
+                Map.of()
+        );
+
         quiz.getQuestions().addAll(insertedQuestions);
 
         metricManager.increment(
