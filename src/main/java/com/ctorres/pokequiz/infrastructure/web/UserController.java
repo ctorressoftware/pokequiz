@@ -5,12 +5,15 @@ import com.ctorres.pokequiz.application.usecase.user.UserService;
 import com.ctorres.pokequiz.infrastructure.web.api.ApiResponse;
 import com.ctorres.pokequiz.infrastructure.web.request.auth.RegisterRequest;
 import com.ctorres.pokequiz.infrastructure.web.response.auth.TokenResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/users")
+@Tag(name = "User managing", description = "Endpoints for managing user creation")
 public class UserController {
 
     private final UserService userService;
@@ -19,6 +22,10 @@ public class UserController {
         this.userService = userService;
     }
 
+    @Operation(
+            summary = "Register new user",
+            description = "Register new user with credentials and returns a new access token and refresh token."
+    )
     @PostMapping
     public ResponseEntity<ApiResponse<TokenResponse>> register(
             @RequestBody RegisterRequest req,

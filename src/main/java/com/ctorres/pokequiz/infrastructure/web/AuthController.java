@@ -8,12 +8,16 @@ import com.ctorres.pokequiz.application.usecase.auth.AuthenticationOrchestrator;
 import com.ctorres.pokequiz.infrastructure.web.request.auth.LoginRequest;
 import com.ctorres.pokequiz.infrastructure.web.request.auth.RefreshRequest;
 import com.ctorres.pokequiz.infrastructure.web.response.auth.TokenResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth/sessions")
+@Tag(name = "Authentication Sessions", description = "Endpoints for managing user login sessions and tokens")
 public class AuthController {
 
     private final AuthenticationOrchestrator auth;
@@ -22,6 +26,13 @@ public class AuthController {
         this.auth = auth;
     }
 
+    @Operation(
+            summary = "Create a new session (Login)",
+            description = "Authenticates user credentials and returns a new access token and refresh token."
+    )
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Session created successfully")
+    })
     @PostMapping
     public ResponseEntity<ApiResponse<TokenResponse>> login(
             @RequestBody LoginRequest req,
@@ -43,6 +54,10 @@ public class AuthController {
         ));
     }
 
+    @Operation(
+            summary = "Refresh current session",
+            description = "Rotates the current session using a valid refresh token and issues new tokens."
+    )
     @PutMapping("/current")
     public ResponseEntity<ApiResponse<TokenResponse>> refresh(
             @RequestBody RefreshRequest req,
@@ -63,6 +78,10 @@ public class AuthController {
         ));
     }
 
+    @Operation(
+            summary = "Terminate current session (Logout)",
+            description = "Revokes the active refresh token and ends the current user session."
+    )
     @DeleteMapping("/current")
     public ResponseEntity<ApiResponse<Void>> logout(@RequestBody RefreshRequest req) {
         auth.logout(new LogoutCommand(req.getRefreshToken()));

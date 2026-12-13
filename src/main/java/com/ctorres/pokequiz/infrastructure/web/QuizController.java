@@ -17,6 +17,9 @@ import com.ctorres.pokequiz.infrastructure.web.request.quiz.GenerateQuizContentR
 import com.ctorres.pokequiz.infrastructure.web.response.quiz.*;
 import com.ctorres.pokequiz.application.usecase.quiz.QuizOrchestrator;
 import com.ctorres.pokequiz.infrastructure.security.AuthUser;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,6 +32,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/quizzes")
+@Tag(name = "Quiz managing", description = "Endpoints for managing quiz operations")
 public class QuizController {
     private final QuizOrchestrator quizOrchestrator;
     private final UserMapper userMapper;
@@ -40,6 +44,10 @@ public class QuizController {
         this.mapper = new QuizMapper();
     }
 
+    @Operation(
+            summary = "Create a new quiz",
+            description = "Creates a quiz in CREATED status. This is the initial step before generating quiz questions and answers."
+    )
     @PreAuthorize("hasRole('USER')")
     @PostMapping
     public ResponseEntity<ApiResponse<CreateQuizResponse>> createQuiz(
@@ -55,6 +63,17 @@ public class QuizController {
         ));
     }
 
+    @Operation(
+            summary = "Generate quiz contents",
+            description = """
+                    Generates random questions and answers for an existing quiz.
+                    
+                    **State transitions:**
+                    - **GENERATING:** While content generation is in progress.
+                    - **READY:** When generation succeeds.
+                    - **GENERATING_ERROR:** If generation fails.
+                    """
+    )
     @PreAuthorize("hasRole('USER')")
     @PostMapping("/generation")
     public ResponseEntity<ApiResponse<QuizResponse>> generateAndSaveContent(
@@ -73,9 +92,14 @@ public class QuizController {
         return mapper.buildQuizResponse(result.quiz(), result.result());
     }
 
+    @Operation(
+            summary = "Get quiz by ID",
+            description = "Retrieves a quiz with its contents by its UUID"
+    )
     @PreAuthorize("hasRole('USER')")
     @GetMapping("/{quizId}")
     public ResponseEntity<ApiResponse<QuizResponse>> getQuizById(
+            @Parameter(description = "Unique identifier of the quiz", example = "550e8400-e29b-41d4-a716-446655440000")
             @PathVariable UUID quizId,
             @AuthenticationPrincipal AuthUser user) {
         GetQuizByIdCommand command = new GetQuizByIdCommand(
@@ -88,6 +112,10 @@ public class QuizController {
         return mapper.buildQuizResponse(result.quiz(), result.result());
     }
 
+    @Operation(
+            summary = "Submit quiz answers",
+            description = "Submits the user's answers for evaluation, saves the results, and returns the completed quiz with its score."
+    )
     @PreAuthorize("hasRole('USER')")
     @PostMapping("/completion")
     public ResponseEntity<ApiResponse<QuizResponse>> completeQuizAnswers(
