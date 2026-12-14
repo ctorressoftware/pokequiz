@@ -28,23 +28,34 @@ public class MicrometerMetricManager implements MetricManager {
 
     @Override
     public void increment(String name, Map<String, String> tags) {
-        registry.counter(name, toTags(tags)).increment();
+        executeSafely(() -> registry
+                .counter(name, toTags(tags))
+                .increment()
+        );
     }
 
     @Override
     public void recordTime(
             String name,
             Duration duration,
-            Map<String, String> tags) {
-        registry.timer(name, toTags(tags)).record(duration);
+            Map<String, String> tags
+    ) {
+        executeSafely(() -> registry
+                .timer(name, toTags(tags))
+                .record(duration)
+        );
     }
 
     @Override
     public void recordValue(
             String name,
             double value,
-            Map<String, String> tags) {
-        registry.summary(name, toTags(tags)).record(value);
+            Map<String, String> tags
+    ) {
+        executeSafely(() -> registry
+                .summary(name, toTags(tags))
+                .record(value)
+        );
     }
 
     @Override
