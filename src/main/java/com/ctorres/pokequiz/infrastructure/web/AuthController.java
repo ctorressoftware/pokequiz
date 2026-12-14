@@ -31,7 +31,7 @@ public class AuthController {
             description = "Authenticates user credentials and returns a new access token and refresh token."
     )
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Session created successfully")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Session created successfully")
     })
     @PostMapping
     public ResponseEntity<ApiResponse<TokenResponse>> login(

@@ -71,7 +71,7 @@ public class QuizController {
             summary = "Generate quiz contents",
             description = """
                     Generates random questions and answers for an existing quiz.
-                    
+
                     **State transitions:**
                     - **GENERATING:** While content generation is in progress.
                     - **READY:** When generation succeeds.

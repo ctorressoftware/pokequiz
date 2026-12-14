@@ -157,10 +157,10 @@ With the local profile active, open the interactive documentation:
 
 | Method | Endpoint         | Purpose                                            |
 |--------|------------------|----------------------------------------------------|
-| `POST` | `/auth/register` | Create a user and issue tokens.                    |
-| `POST` | `/auth/login`    | Authenticate and issue tokens.                     |
-| `POST` | `/auth/refresh`  | Rotate a refresh token and issue a new token pair. |
-| `POST` | `/auth/logout`   | Revoke the submitted refresh token.                |
+| `POST` | `/users` | Create a user and issue tokens.                    |
+| `POST` | `/auth/sessions`    | Authenticate and issue tokens.                     |
+| `PUT` | `/auth/sessions/current`  | Rotate a refresh token and issue a new token pair. |
+| `DELETE` | `/auth/sessions/current`   | Revoke the submitted refresh token.                |
 
 Use the access token for protected requests:
 
@@ -174,10 +174,10 @@ Quiz operations require the `USER` role.
 
 | Method | Endpoint                          | Purpose                                                       |
 |--------|-----------------------------------|---------------------------------------------------------------|
-| `POST` | `/quiz/create`                    | Create a quiz using a difficulty level UUID.                  |
-| `POST` | `/quiz/generateAndSaveContent`    | Generate and persist questions for a quiz.                    |
-| `GET`  | `/quiz/getQuizById?quizId={uuid}` | Retrieve a quiz and its evaluation, when available.           |
-| `POST` | `/quiz/completeQuizAnswers`       | Submit answers, complete the quiz, and return the evaluation. |
+| `POST` | `/quizzes`                    | Create a quiz using a difficulty level UUID.                  |
+| `POST` | `/quizzes/generation`    | Generate and persist questions for a quiz.                    |
+| `GET`  | `/quizzes/{uuid}` | Retrieve a quiz and its evaluation, when available.           |
+| `POST` | `/quizzes/completion`       | Submit answers, complete the quiz, and return the evaluation. |
 
 A typical workflow is to register or log in, create a quiz, use its returned UUID to generate questions, retrieve the quiz, and submit one answer per question. The generation endpoint accepts `Accept-Language` to select question templates.
 
