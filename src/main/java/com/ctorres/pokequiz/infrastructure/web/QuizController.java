@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -75,14 +76,15 @@ public class QuizController {
                     """
     )
     @PreAuthorize("hasRole('USER')")
-    @PostMapping("/generation")
+    @PostMapping("/{quizId}/generation")
     public ResponseEntity<ApiResponse<QuizResponse>> generateAndSaveContent(
+            @PathVariable @NotNull(message = "QuizId cannot be null") UUID quizId,
             @RequestBody GenerateQuizContentRequest request,
             @RequestHeader(name = "Accept-Language", required = false) Locale locale,
             @AuthenticationPrincipal AuthUser user) {
         GenerateQuizCommand command = new GenerateQuizCommand(
-                request.getQuizId(),
-                request.getQuestionsQuantity(),
+                quizId,
+                request.questionsQuantity(),
                 locale,
                 userMapper.map(user)
         );
@@ -117,19 +119,18 @@ public class QuizController {
             description = "Submits the user's answers for evaluation, saves the results, and returns the completed quiz with its score."
     )
     @PreAuthorize("hasRole('USER')")
-    @PostMapping("/completion")
+    @PostMapping("/{quizId}/completion")
     public ResponseEntity<ApiResponse<QuizResponse>> completeQuizAnswers(
+            @PathVariable @NotNull(message = "QuizId cannot be null") UUID quizId,
             @Valid @RequestBody EvaluateAnswersRequest request,
             @AuthenticationPrincipal AuthUser user) {
         CompleteQuizResult result = quizOrchestrator
-                .completeQuizAnswers(new CompleteQuizCommand(
-                        request.quizId(),
-                        request.answers().stream()
-                                .map(u -> new SubmittedUserAnswer(
-                                        u.getQuestionId(),
-                                        u.getDescription(),
-                                        u.getValue()
-                                )).collect(Collectors.toSet()),
+                .completeQuizAnswers(new CompleteQuizCommand(quizId, request.answers().stream()
+                        .map(u -> new SubmittedUserAnswer(
+                                u.questionId(),
+                                u.description(),
+                                u.value()
+                        )).collect(Collectors.toSet()),
                         userMapper.map(user)
                 ));
 
