@@ -27,6 +27,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -59,9 +60,11 @@ public class QuizController {
                 userMapper.map(user)
         ));
 
-        return ResponseEntity.ok(ApiResponse.success(
-                new CreateQuizResponse(result.quizId())
-        ));
+        return ResponseEntity
+                .created(URI.create("/quizzes/" + result.quizId()))
+                .body(ApiResponse.success(
+                        new CreateQuizResponse(result.quizId()))
+                );
     }
 
     @Operation(
