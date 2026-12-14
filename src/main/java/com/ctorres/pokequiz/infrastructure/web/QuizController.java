@@ -19,6 +19,7 @@ import com.ctorres.pokequiz.application.usecase.quiz.QuizOrchestrator;
 import com.ctorres.pokequiz.infrastructure.security.AuthUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -46,6 +47,9 @@ public class QuizController {
         this.mapper = new QuizMapper();
     }
 
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Quiz created successfully")
+    })
     @Operation(
             summary = "Create a new quiz",
             description = "Creates a quiz in CREATED status. This is the initial step before generating quiz questions and answers."
