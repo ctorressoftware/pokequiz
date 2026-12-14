@@ -8,18 +8,16 @@ import jakarta.validation.constraints.Size;
 
 import java.util.UUID;
 
-public final class UserAnswerDtoRequest {
-    @NotNull(message = "questionId cannot be null")
-    private final UUID questionId;
-
-    @NotBlank(message = "description field is invalid")
-    @Size(max = 100, message = "description field is too long")
-    private final String description;
-
-    @NotBlank(message = "value field is invalid")
-    @Size(max = 100, message = "value field is too long")
-    private final String value;
-
+public record UserAnswerDtoRequest(
+        @NotNull(message = "questionId cannot be null")
+        UUID questionId,
+        @NotBlank(message = "description field is invalid")
+        @Size(max = 100, message = "description field is too long")
+        String description,
+        @NotBlank(message = "value field is invalid")
+        @Size(max = 100, message = "value field is too long")
+        String value
+) {
     @JsonCreator
     public UserAnswerDtoRequest(
             @JsonProperty("questionId") UUID questionId,
@@ -30,15 +28,18 @@ public final class UserAnswerDtoRequest {
         this.value = value;
     }
 
-    public UUID getQuestionId() {
+    @Override
+    public UUID questionId() {
         return questionId;
     }
 
-    public String getDescription() {
+    @Override
+    public String description() {
         return description;
     }
 
-    public String getValue() {
+    @Override
+    public String value() {
         return value;
     }
 }
