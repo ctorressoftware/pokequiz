@@ -54,9 +54,9 @@ public class UserService implements RegisterUseCase {
 
         var refreshToken = refreshTokenIssuer.issueRefreshToken(user, command.ip(), command.userAgent());
 
-        metricManager.increment(
-                "pokequiz.users.total_registered",
-                Map.of("role", roleUser.name())
+        metricManager.incrementAfterCommit(
+                "pokequiz.users.registered",
+                Map.of()
         );
 
         return RegisterResult.of(access, refreshToken.value());

@@ -80,7 +80,7 @@ public class QuizOrchestrator
 
         var inserted = quizRepository.save(quiz);
 
-        metricManager.increment(
+        metricManager.incrementAfterCommit(
                 "pokequiz.quiz.created",
                 Map.of("difficulty", difficult.description())
         );
@@ -182,14 +182,14 @@ public class QuizOrchestrator
         userAnswerRepository.saveAll(new ArrayList<>(userAnswersByQuestionId.values()));
         quizStateService.markCompleted(quiz);
 
-        metricManager.increment(
+        metricManager.incrementAfterCommit(
                 "pokequiz.quiz.completed",
                 Map.of("difficulty", quiz.getDifficultLevel().description())
         );
 
         CompleteQuizResult result = getQuizResult(quiz);
 
-        metricManager.recordValue(
+        metricManager.recordValueAfterCommit(
                 "pokequiz.quiz.score",
                 result.result().score(),
                 Map.of("difficulty", result.quiz().getDifficultLevel().description())
