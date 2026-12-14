@@ -29,7 +29,6 @@ public class QuizContentPersister {
         this.questionPersister = questionPersister;
     }
 
-    @Measured("pokequiz.quiz.full.generation")
     private List<Question> createQuizContent(Quiz quiz, int questionsQuantity, Locale locale) {
 
         final var generated = questionService.generateQuestions(questionsQuantity, locale);
