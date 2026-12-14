@@ -12,6 +12,7 @@ target/
 .env.local
 .env.*
 !.env.sample
+.java-version
 
 ### STS ###
 .apt_generated
