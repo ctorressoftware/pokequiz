@@ -45,9 +45,12 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/auth/register",
-                                "/auth/login",
-                                "/auth/refresh")
+                                "/users",
+                                "/auth/sessions")
+                        .permitAll()
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/auth/sessions/current")
                         .permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class);
@@ -64,20 +67,6 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/actuator/health",
-                                "/actuator/prometheus")
-                        .permitAll()
-                        .requestMatchers("/swagger-ui.html",
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**",
-                                "/v3/api-docs.yaml")
-                        .permitAll()
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/auth/register",
-                                "/auth/login",
-                                "/auth/refresh")
-                        .permitAll()
                         .anyRequest().permitAll())
                 .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class);
         return http.build();
