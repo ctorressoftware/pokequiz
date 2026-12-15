@@ -1,17 +1,11 @@
 package com.ctorres.pokequiz.infrastructure.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.client.RestClient;
-
-import java.util.Random;
-import java.util.random.RandomGenerator;
 
 @Configuration
-@ConfigurationProperties(prefix = "api")
+@ConfigurationProperties(prefix = "pokeapi")
 public class ApiConfig {
-    
     private String baseUrl;
     private int pokedexMinNumber;
     private int pokedexMaxNumber;
@@ -83,15 +77,5 @@ public class ApiConfig {
 
     public int getPokedexMaxNumber() {
         return pokedexMaxNumber;
-    }
-
-    @Bean
-    public RestClient restClient(RestClient.Builder builder) {
-        return builder.build();
-    }
-
-    @Bean
-    public Random random() {
-        return Random.from(RandomGenerator.getDefault());
     }
 }
