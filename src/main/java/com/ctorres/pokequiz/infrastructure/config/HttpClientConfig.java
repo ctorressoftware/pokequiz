@@ -12,22 +12,22 @@ import java.time.Duration;
 @Configuration
 @ConfigurationProperties(prefix = "http.client")
 public class HttpClientConfig {
-    private int connectTimeout;
-    private int readTimeout;
+    private Duration connectTimeout;
+    private Duration readTimeout;
 
-    public int getConnectTimeout() {
+    public Duration getConnectTimeout() {
         return connectTimeout;
     }
 
-    public int getReadTimeout() {
+    public Duration getReadTimeout() {
         return readTimeout;
     }
 
-    public void setConnectTimeout(int connectTimeout) {
+    public void setConnectTimeout(Duration connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
 
-    public void setReadTimeout(int readTimeout) {
+    public void setReadTimeout(Duration readTimeout) {
         this.readTimeout = readTimeout;
     }
 
@@ -35,11 +35,11 @@ public class HttpClientConfig {
     public RestClient restClient(RestClient.Builder builder) {
 
         HttpClient httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofMillis(getConnectTimeout()))
+                .connectTimeout(getConnectTimeout())
                 .build();
 
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
-        requestFactory.setReadTimeout(Duration.ofMillis(getReadTimeout()));
+        requestFactory.setReadTimeout(getReadTimeout());
 
         return builder
                 .requestFactory(requestFactory)
