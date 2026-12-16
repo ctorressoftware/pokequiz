@@ -1,5 +1,6 @@
 package com.ctorres.pokequiz.infrastructure.pokeapi;
 
+import com.ctorres.pokequiz.application.port.out.LogManager;
 import com.ctorres.pokequiz.domain.exception.PokemonNotFoundException;
 import com.ctorres.pokequiz.domain.exception.PokemonSpecieNotFoundException;
 import com.ctorres.pokequiz.domain.exception.TypesNotFoundException;
@@ -15,11 +16,14 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
 
 class PokeApiClientTest {
     private static final String BASE = "https://pokeapi.invalid/api/v2";
+    private final LogManager log = mock(LogManager.class);
     private MockRestServiceServer server;
     private PokeApiClient client;
 
@@ -34,7 +38,7 @@ class PokeApiClientTest {
         config.setEndpointGetSpecie("/pokemon-species");
         config.setEndpointGetColors("/pokemon-color");
         config.setEndpointGetEvolutionChain("/evolution-chain");
-        client = new PokeApiClient(builder.build(), config);
+        client = new PokeApiClient(builder.build(), config, log);
     }
 
     @AfterEach
@@ -82,6 +86,8 @@ class PokeApiClientTest {
         server.expect(requestTo(BASE + "/pokemon/pikachu"))
                 .andExpect(method(HttpMethod.GET)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
         assertThrows(PokemonClientException.class, () -> client.getPokemon("pikachu"));
+        verify(log).warn("PokeAPI HTTP failure: path={}, responseType={}, status={}",
+                "/api/v2/pokemon/pikachu", "Pokemon", 503);
     }
 
     @Test

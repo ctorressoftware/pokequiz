@@ -31,6 +31,7 @@ public class AuthenticationOrchestrator
     private final RefreshTokenIssuer refreshTokenIssuer;
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
+    private final LogManager log;
 
     public AuthenticationOrchestrator(
             UserRepository userRepository,
@@ -38,7 +39,8 @@ public class AuthenticationOrchestrator
             TokenIssuer tokenIssuer,
             RefreshTokenIssuer refreshTokenIssuer,
             Clock clock,
-            Authenticator authenticationService
+            Authenticator authenticationService,
+            LogManager log
     ) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -46,6 +48,7 @@ public class AuthenticationOrchestrator
         this.refreshTokenIssuer = refreshTokenIssuer;
         this.clock = clock;
         this.authenticationService = authenticationService;
+        this.log = log;
     }
 
     @Transactional
@@ -54,6 +57,7 @@ public class AuthenticationOrchestrator
                 .authenticate(command.username(), command.rawPassword());
         User user = userRepository.getByUsername(command.username());
         var refreshToken = refreshTokenIssuer.issueRefreshToken(user, command.ip(), command.userAgent());
+        log.info("Login session staged: userId={}; awaiting commit", user.id());
         return LoginResult.of(accessToken.value(), refreshToken.value());
     }
 
@@ -74,6 +78,7 @@ public class AuthenticationOrchestrator
                 .issueRefreshToken(user, command.ip(), command.userAgent());
         found.setReplacedByHash(refreshToken.hash());
         refreshTokenRepository.save(found);
+        log.debug("Session rotation staged: userId={}; awaiting commit", user.id());
         return RefreshResult.of(accessToken, refreshToken.value());
     }
 
@@ -81,6 +86,7 @@ public class AuthenticationOrchestrator
     public LogoutResult logout(LogoutCommand command) {
         var hash = sha256Hex(command.refreshTokenValue());
         boolean revoked = refreshTokenRepository.revokeByHash(hash) > 0;
+        log.info("Logout processed: refreshTokenRevocationStaged={}", revoked);
         return new LogoutResult(revoked);
     }
 

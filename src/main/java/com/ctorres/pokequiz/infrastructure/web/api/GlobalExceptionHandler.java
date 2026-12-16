@@ -1,6 +1,7 @@
 package com.ctorres.pokequiz.infrastructure.web.api;
 
 import com.ctorres.pokequiz.application.port.in.quiz.complete.CompleteQuizResult;
+import com.ctorres.pokequiz.application.port.out.LogManager;
 import com.ctorres.pokequiz.application.usecase.auth.exception.DuplicatedUsernameException;
 import com.ctorres.pokequiz.application.usecase.auth.exception.InactiveUserException;
 import com.ctorres.pokequiz.application.usecase.auth.exception.InvalidRefreshTokenException;
@@ -20,9 +21,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
 
-// TODO: Add more exceptions
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private final LogManager log;
+
+    public GlobalExceptionHandler(LogManager log) {
+        this.log = log;
+    }
 
     @ExceptionHandler(DuplicatedUsernameException.class)
     public ResponseEntity<ApiResponse<TokenResponse>> handleDuplicatedUsernameException(
@@ -42,6 +48,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiResponse<TokenResponse>> handleBadCredentialsException() {
+        log.info("Login rejected: invalid credentials");
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "Bad credentials"));
@@ -50,6 +57,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidRefreshTokenException.class)
     public ResponseEntity<ApiResponse<TokenResponse>> handleInvalidRefreshTokenException(
             InvalidRefreshTokenException e) {
+        log.debug("Session refresh rejected: invalid or expired refresh token");
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), e.getMessage()));
@@ -57,6 +65,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InactiveUserException.class)
     public ResponseEntity<ApiResponse<TokenResponse>> handleInactiveUserException() {
+        log.info("Session refresh rejected: inactive user");
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "Bad credentials"));

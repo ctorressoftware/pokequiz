@@ -88,6 +88,9 @@ public class QuizOrchestrator
                 Map.of("difficulty", difficult.description())
         );
 
+        log.info("Quiz creation staged: quizId={}, difficulty={}; awaiting commit",
+                inserted.getId(), difficult.description());
+
         return new CreateQuizResult(inserted.getId());
     }
 
@@ -128,8 +131,6 @@ public class QuizOrchestrator
         if (questionsQuantity <= 0) {
             throw new IllegalArgumentException("Invalid questionsQuantity field.");
         }
-
-        log.debug("Generating {} questions", questionsQuantity);
 
         final var quiz = quizRepository
                 .findQuizByIdAndUserId(command.quizId(), command.user().id())
@@ -174,7 +175,10 @@ public class QuizOrchestrator
 
         var isQuizCompleted = quiz.getState().code().equals(QuizState.COMPLETED.getCode());
 
-        if (isQuizCompleted) return getQuizResult(quiz);
+        if (isQuizCompleted) {
+            log.debug("Returning existing quiz result: quizId={}", quizId);
+            return getQuizResult(quiz);
+        }
 
         quizStateService.markInProgress(quiz);
         final var questionsById = userAnswerAssembler.questionsById(quiz.getQuestions());
@@ -199,6 +203,9 @@ public class QuizOrchestrator
                 result.result().score(),
                 Map.of("difficulty", result.quiz().getDifficultLevel().description())
         );
+
+        log.info("Quiz completion staged: quizId={}, answers={}, score={}; awaiting commit",
+                quizId, userAnswersByQuestionId.size(), result.result().score());
 
         return result;
     }

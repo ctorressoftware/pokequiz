@@ -25,8 +25,9 @@ class AuthenticationOrchestratorTest {
     private final TokenIssuer access = mock(TokenIssuer.class);
     private final RefreshTokenIssuer refresh = mock(RefreshTokenIssuer.class);
     private final Authenticator authenticator = mock(Authenticator.class);
+    private final LogManager log = mock(LogManager.class);
     private final AuthenticationOrchestrator orchestrator = new AuthenticationOrchestrator(
-            users, tokens, access, refresh, clock, authenticator);
+            users, tokens, access, refresh, clock, authenticator, log);
     private final User user = User.create("alice", "encoded");
     private final Role role = new Role(UUID.randomUUID(), "USER", "Normal user", true);
 

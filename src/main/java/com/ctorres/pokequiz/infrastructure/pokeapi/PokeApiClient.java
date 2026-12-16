@@ -3,6 +3,7 @@ package com.ctorres.pokequiz.infrastructure.pokeapi;
 import java.net.URI;
 import java.util.Objects;
 
+import com.ctorres.pokequiz.application.port.out.LogManager;
 import com.ctorres.pokequiz.infrastructure.pokeapi.dto.*;
 import org.jspecify.annotations.NonNull;
 import org.springframework.cache.annotation.Cacheable;
@@ -10,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.client.ResourceAccessException;
 import com.ctorres.pokequiz.infrastructure.config.ApiConfig;
 import com.ctorres.pokequiz.infrastructure.pokeapi.exception.PokemonClientException;
 import com.ctorres.pokequiz.domain.exception.PokemonNotFoundException;
@@ -18,13 +21,14 @@ import com.ctorres.pokequiz.domain.exception.TypesNotFoundException;
 
 @Component
 public class PokeApiClient {
-
     private final RestClient client;
     private final ApiConfig apiConfig;
+    private final LogManager log;
 
-    public PokeApiClient(RestClient client, ApiConfig apiConfig) {
+    public PokeApiClient(RestClient client, ApiConfig apiConfig, LogManager log) {
         this.client = client;
         this.apiConfig = apiConfig;
+        this.log = log;
     }
 
     @Cacheable("pokemon-detail")
@@ -175,10 +179,30 @@ public class PokeApiClient {
     }
 
     private @NonNull <T> ResponseEntity<T> getResponse(String url, Class<T> bodyType) {
-        return client.get()
-                .uri(URI.create(url))
-                .retrieve()
-                .toEntity(bodyType);
+        URI uri = URI.create(url);
+        try {
+            var response = client.get()
+                    .uri(uri)
+                    .retrieve()
+                    .toEntity(bodyType);
+            if (!response.hasBody()) {
+                log.warn("PokeAPI returned an empty response body: path={}, responseType={}, status={}",
+                        uri.getRawPath(), bodyType.getSimpleName(), response.getStatusCode().value());
+            }
+            return response;
+        } catch (RestClientResponseException e) {
+            log.warn("PokeAPI HTTP failure: path={}, responseType={}, status={}",
+                    uri.getRawPath(), bodyType.getSimpleName(), e.getStatusCode().value());
+            throw e;
+        } catch (ResourceAccessException e) {
+            log.warn("PokeAPI transport failure: path={}, responseType={}, causeType={}",
+                    uri.getRawPath(), bodyType.getSimpleName(), e.getMostSpecificCause().getClass().getSimpleName());
+            throw e;
+        } catch (RestClientException e) {
+            log.warn("PokeAPI client failure: path={}, responseType={}, causeType={}",
+                    uri.getRawPath(), bodyType.getSimpleName(), e.getMostSpecificCause().getClass().getSimpleName());
+            throw e;
+        }
     }
 
     private GenericList getGenericList(String url) {

@@ -28,7 +28,8 @@ class UserServiceTest {
     private final RefreshTokenIssuer refresh = mock(RefreshTokenIssuer.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final MetricManager metricManager = mock(MetricManager.class);
-    private final UserService userService = new UserService(users, roles, encoder, access, refresh, metricManager);
+    private final LogManager log = mock(LogManager.class);
+    private final UserService userService = new UserService(users, roles, encoder, access, refresh, metricManager, log);
     private final Role role = new Role(UUID.randomUUID(), "USER", "Normal user", true);
 
     @Test

@@ -21,6 +21,7 @@ public class UserService implements RegisterUseCase {
     private final RoleRepository roleRepository;
     private final RefreshTokenIssuer refreshTokenIssuer;
     private final MetricManager metricManager;
+    private final LogManager log;
 
     public UserService(
             UserRepository userRepository,
@@ -28,13 +29,15 @@ public class UserService implements RegisterUseCase {
             PasswordEncoder passwordEncoder,
             TokenIssuer tokenIssuer,
             RefreshTokenIssuer refreshTokenIssuer,
-            MetricManager metricManager) {
+            MetricManager metricManager,
+            LogManager log) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenIssuer = tokenIssuer;
         this.refreshTokenIssuer = refreshTokenIssuer;
         this.metricManager = metricManager;
+        this.log = log;
     }
 
     @Transactional
@@ -59,6 +62,7 @@ public class UserService implements RegisterUseCase {
                 Map.of()
         );
 
+        log.info("User registration staged: userId={}; awaiting commit", user.id());
         return RegisterResult.of(access, refreshToken.value());
     }
 

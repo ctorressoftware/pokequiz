@@ -1,8 +1,10 @@
 package com.ctorres.pokequiz.application.usecase.quiz.persistence;
 
+import com.ctorres.pokequiz.application.port.out.LogManager;
 import com.ctorres.pokequiz.application.usecase.quiz.QuestionService;
 import com.ctorres.pokequiz.application.usecase.quiz.exception.*;
 import com.ctorres.pokequiz.application.usecase.quiz.model.*;
+import com.ctorres.pokequiz.domain.model.Answer;
 import com.ctorres.pokequiz.domain.model.Question;
 import org.junit.jupiter.api.Test;
 import java.util.List;
@@ -16,7 +18,8 @@ class QuizContentPersisterTest {
     private final QuestionService questions = mock(QuestionService.class);
     private final QuizStateService states = mock(QuizStateService.class);
     private final QuestionPersister persister = mock(QuestionPersister.class);
-    private final QuizContentPersister service = new QuizContentPersister(questions, states, persister);
+    private final LogManager log = mock(LogManager.class);
+    private final QuizContentPersister service = new QuizContentPersister(questions, states, persister, log);
 
     private void validGeneration() {
         when(questions.generateQuestions(1, Locale.ENGLISH)).thenReturn(List.of(
@@ -34,12 +37,13 @@ class QuizContentPersisterTest {
         Question q = result.iterator().next();
         assertSame(quiz, q.quiz());
         assertEquals(2, q.answers().size());
-        assertEquals(1, q.answers().stream().filter(a -> a.isCorrect()).count());
+        assertEquals(1, q.answers().stream().filter(Answer::isCorrect).count());
         assertTrue(q.answers().stream().allMatch(a -> a.getQuestion() == q));
         var order = inOrder(states, questions, persister);
         order.verify(states).claimGenerating(quiz);
         order.verify(questions).generateQuestions(1, Locale.ENGLISH);
         order.verify(persister).save(eq(quiz), anyCollection());
+        verify(log).info("Quiz content persisted: quizId={}, questions={}, state=READY", quiz.getId(), 1);
         verify(states, never()).markGeneratingError(any());
     }
 
@@ -61,6 +65,7 @@ class QuizContentPersisterTest {
                 () -> service.createAndSaveQuizContent(quiz, 1, Locale.ENGLISH)));
         verify(states).markGeneratingError(quiz);
         verifyNoInteractions(persister);
+        verify(log).error("Quiz content operation failed: quizId={}, phase={}", quiz.getId(), "generation", error);
     }
 
     @Test void emptyGenerationMarksError() {

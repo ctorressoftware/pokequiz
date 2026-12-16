@@ -1,5 +1,6 @@
 package com.ctorres.pokequiz.application.usecase.quiz.persistence;
 
+import com.ctorres.pokequiz.application.port.out.LogManager;
 import com.ctorres.pokequiz.application.port.out.QuizRepository;
 import com.ctorres.pokequiz.application.port.out.StateRepository;
 import com.ctorres.pokequiz.application.usecase.quiz.exception.*;
@@ -13,7 +14,8 @@ import static org.mockito.Mockito.*;
 class QuizStateServiceTest {
     private final QuizRepository quizzes = mock(QuizRepository.class);
     private final StateRepository states = mock(StateRepository.class);
-    private final QuizStateService service = new QuizStateService(quizzes, states);
+    private final LogManager log = mock(LogManager.class);
+    private final QuizStateService service = new QuizStateService(quizzes, states, log);
 
     @BeforeEach void setupStates() {
         for (var state : QuizState.values()) {
@@ -33,6 +35,7 @@ class QuizStateServiceTest {
         assertThrows(QuizInvalidStateGenerationException.class, () -> service.claimGenerating(quiz));
         assertEquals(state(QuizState.CREATED), quiz.getState());
         verify(quizzes).compareAndSetState(quiz.getId(), state(QuizState.GENERATING), state(QuizState.CREATED));
+        verify(log).warn("Quiz state transition rejected: quizId={}, expected=CREATED, target=GENERATING", quiz.getId());
     }
 
     @Test void successfulReadyTransitionUpdatesDomainState() {
