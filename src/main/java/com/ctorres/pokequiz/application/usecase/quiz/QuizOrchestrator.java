@@ -43,6 +43,7 @@ public class QuizOrchestrator
     private final UserRepository userRepository;
     private final StateRepository stateRepository;
     private final MetricManager metricManager;
+    private final LogManager log;
 
     public QuizOrchestrator(
             EvaluatableQuestionAssembler evaluatableQuestionAssembler,
@@ -55,7 +56,8 @@ public class QuizOrchestrator
             DifficultLevelRepository difficultLevelRepository,
             UserRepository userRepository,
             StateRepository stateRepository,
-            MetricManager metricManager) {
+            MetricManager metricManager,
+            LogManager log) {
         this.evaluatableQuestionAssembler = evaluatableQuestionAssembler;
         this.quizEvaluationCore = quizEvaluationCore;
         this.quizContentPersister = quizContentPersister;
@@ -67,6 +69,7 @@ public class QuizOrchestrator
         this.userRepository = userRepository;
         this.stateRepository = stateRepository;
         this.metricManager = metricManager;
+        this.log = log;
     }
 
     @Measured("pokequiz.quiz.creation.duration")
@@ -125,6 +128,8 @@ public class QuizOrchestrator
         if (questionsQuantity <= 0) {
             throw new IllegalArgumentException("Invalid questionsQuantity field.");
         }
+
+        log.debug("Generating {} questions", questionsQuantity);
 
         final var quiz = quizRepository
                 .findQuizByIdAndUserId(command.quizId(), command.user().id())

@@ -29,9 +29,21 @@ class QuizOrchestratorTest {
     private final QuizContentPersister content = mock(QuizContentPersister.class);
     private final QuizStateService transitions = mock(QuizStateService.class);
     private final MetricManager metricManager = mock(MetricManager.class);
+    private final LogManager log = mock(LogManager.class);
     private final QuizOrchestrator orchestrator = new QuizOrchestrator(
-            new EvaluatableQuestionAssembler(), new QuizEvaluationCore(), content,
-            transitions, new UserAnswerAssembler(), answers, quizzes, difficulties, users, states, metricManager);
+            new EvaluatableQuestionAssembler(),
+            new QuizEvaluationCore(),
+            content,
+            transitions,
+            new UserAnswerAssembler(),
+            answers,
+            quizzes,
+            difficulties,
+            users,
+            states,
+            metricManager,
+            log
+    );
 
     @Test
     void createsQuizWithRequestedDifficultyAndOwner() {
