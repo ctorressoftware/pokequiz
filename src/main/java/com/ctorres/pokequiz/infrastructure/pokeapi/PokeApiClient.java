@@ -102,6 +102,7 @@ public class PokeApiClient {
         }
     }
 
+    @Cacheable("type-details")
     public Type getType(String typeName) {
 
         try {
@@ -123,6 +124,7 @@ public class PokeApiClient {
         }
     }
 
+    @Cacheable("pokemon-specie-details")
     public PokemonSpecie getPokemonSpecieData(String pokemonName) {
 
         try {
@@ -157,6 +159,7 @@ public class PokeApiClient {
         }
     }
 
+    @Cacheable("evolution-chain-details")
     public Evolution getEvolutionChain(String evolutionId) {
 
         try {
