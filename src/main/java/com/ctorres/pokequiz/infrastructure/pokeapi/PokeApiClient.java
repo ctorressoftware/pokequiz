@@ -31,16 +31,20 @@ public class PokeApiClient {
         this.log = log;
     }
 
-    @Cacheable("pokemon-detail")
-    public Pokemon getPokemon(String name) {
+    @Cacheable(
+            cacheNames = "pokemon-detail",
+            key = "#pokemonName.trim().toLowerCase(T(java.util.Locale).ROOT)",
+            condition = "#pokemonName != null",
+            sync = true
+    )
+    public Pokemon getPokemon(String pokemonName) {
 
         try {
-
-            if (name == null) {
+            if (pokemonName == null) {
                 throw new IllegalArgumentException("Must send a valid Pokemon name.");
             }
 
-            final String formattedName = name.toLowerCase().trim();
+            final String formattedName = pokemonName.toLowerCase().trim();
 
             String url = apiConfig.getBaseUrl() 
                     + apiConfig.getEndpointGetPokemon() 
@@ -61,7 +65,7 @@ public class PokeApiClient {
 
     }
 
-    @Cacheable("pokemon-list")
+    @Cacheable(cacheNames = "pokemon-list", sync = true)
     public GenericList getAllPokemon() {
 
         try {
@@ -76,7 +80,7 @@ public class PokeApiClient {
         }
     }
 
-    @Cacheable("types-list")
+    @Cacheable(cacheNames = "types-list", sync = true)
     public GenericList getAllTypes() {
 
         try {
@@ -102,7 +106,12 @@ public class PokeApiClient {
         }
     }
 
-    @Cacheable("type-details")
+    @Cacheable(
+            cacheNames = "type-details",
+            key = "#typeName.trim().toLowerCase(T(java.util.Locale).ROOT)",
+            condition = "#typeName != null",
+            sync = true
+    )
     public Type getType(String typeName) {
 
         try {
@@ -124,7 +133,12 @@ public class PokeApiClient {
         }
     }
 
-    @Cacheable("pokemon-specie-details")
+    @Cacheable(
+            cacheNames = "pokemon-specie-details",
+            key = "#pokemonName.trim().toLowerCase(T(java.util.Locale).ROOT)",
+            condition = "#pokemonName != null",
+            sync = true
+    )
     public PokemonSpecie getPokemonSpecieData(String pokemonName) {
 
         try {
@@ -146,7 +160,8 @@ public class PokeApiClient {
         }
     }
 
-    @Cacheable("pokemon-colors-list")
+
+    @Cacheable(cacheNames = "pokemon-colors-list", sync = true)
     public GenericList getAllPokemonColors() {
 
         try {
@@ -159,7 +174,12 @@ public class PokeApiClient {
         }
     }
 
-    @Cacheable("evolution-chain-details")
+    @Cacheable(
+            cacheNames = "evolution-chain-details",
+            key = "#evolutionId.trim().toLowerCase(T(java.util.Locale).ROOT)",
+            condition = "#evolutionId != null",
+            sync = true
+    )
     public Evolution getEvolutionChain(String evolutionId) {
 
         try {
