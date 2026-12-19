@@ -5,7 +5,6 @@ import com.ctorres.pokequiz.domain.model.auth.User;
 import com.ctorres.pokequiz.infrastructure.persistence.entity.UserEntity;
 import com.ctorres.pokequiz.infrastructure.security.AuthUser;
 
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 public final class UserMapper {
@@ -43,13 +42,11 @@ public final class UserMapper {
                 authUser.getPassword(),
                 authUser.isEnabled(),
                 authUser.getAuthorities().stream().map(
-                        role ->
-                                new Role( // TODO: must create security Role object implementing GrantedAuthority
-                                        UUID.randomUUID(),
-                                        role.getAuthority(),
-                                        "",
-                                        true
-                                )
+                        role -> new Role(
+                                role.getId(),
+                                role.getAuthority(),
+                                role.getDescription(),
+                                role.isActive())
                 ).collect(Collectors.toSet())
         );
     }
