@@ -47,7 +47,7 @@ public class DoesThePokemonEvolveGenerator implements EvolutionQuestionGenerator
         final Pokemon randomPokemon = client.getPokemon(randomPokemonName);
         final PokemonSpecie randomSpecie = client.getPokemonSpecieData(randomPokemon.getSpecies().getName());
         final String[] evolutionChainUrlParts = randomSpecie.getEvolutionChain().getUrl().split("/");
-        final String evolutionId = evolutionChainUrlParts[evolutionChainUrlParts.length - 1];
+        final int evolutionId = Integer.parseInt(evolutionChainUrlParts[evolutionChainUrlParts.length - 1]);
         final Evolution evolution = client.getEvolutionChain(evolutionId);
 
         final Evolution.ChainLink root = evolution.getChain();

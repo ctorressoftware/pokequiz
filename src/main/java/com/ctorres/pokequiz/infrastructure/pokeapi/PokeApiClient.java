@@ -1,6 +1,7 @@
 package com.ctorres.pokequiz.infrastructure.pokeapi;
 
 import java.net.URI;
+import java.util.Locale;
 import java.util.Objects;
 
 import com.ctorres.pokequiz.application.port.out.LogManager;
@@ -40,16 +41,10 @@ public class PokeApiClient {
     public Pokemon getPokemon(String pokemonName) {
 
         try {
-            if (pokemonName == null) {
-                throw new IllegalArgumentException("Must send a valid Pokemon name.");
-            }
-
-            final String formattedName = pokemonName.toLowerCase().trim();
-
             String url = apiConfig.getBaseUrl() 
                     + apiConfig.getEndpointGetPokemon() 
                     + "/" 
-                    + formattedName;
+                    + normalize(pokemonName);
 
             ResponseEntity<Pokemon> response = getResponse(url, Pokemon.class);
 
@@ -118,7 +113,7 @@ public class PokeApiClient {
             String url = apiConfig.getBaseUrl() 
                     + apiConfig.getEndpointGetType() 
                     + "/" 
-                    + typeName;
+                    + normalize(typeName);
 
             ResponseEntity<Type> response = getResponse(url, Type.class);
 
@@ -145,7 +140,7 @@ public class PokeApiClient {
             String url = apiConfig.getBaseUrl() 
                     + apiConfig.getEndpointGetSpecie() 
                     + "/"
-                    + pokemonName;
+                    + normalize(pokemonName);
 
             ResponseEntity<PokemonSpecie> response = getResponse(url, PokemonSpecie.class);
 
@@ -166,9 +161,7 @@ public class PokeApiClient {
 
         try {
             String url = apiConfig.getBaseUrl() + apiConfig.getEndpointGetColors();
-
             return getGenericList(url);
-
         } catch (RestClientException e) {
             throw new PokemonClientException(e);
         }
@@ -176,14 +169,11 @@ public class PokeApiClient {
 
     @Cacheable(
             cacheNames = "evolution-chain-details",
-            key = "#evolutionId.trim().toLowerCase(T(java.util.Locale).ROOT)",
-            condition = "#evolutionId != null",
             sync = true
     )
-    public Evolution getEvolutionChain(String evolutionId) {
-
+    public Evolution getEvolutionChain(int evolutionId) {
         try {
-            String url = apiConfig.getBaseUrl() 
+            String url = apiConfig.getBaseUrl()
                     + apiConfig.getEndpointGetEvolutionChain()
                     + "/"
                     + evolutionId;
@@ -241,5 +231,13 @@ public class PokeApiClient {
         }
 
         return response.getBody();
+    }
+
+    private String normalize(String value) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("Invalid resource name.");
+        }
+
+        return value.trim().toLowerCase(Locale.ROOT);
     }
 }

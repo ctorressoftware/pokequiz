@@ -158,7 +158,7 @@ class PokeApiClientTest {
     @Test
     void readsEvolutionChain() {
         expectJson("/evolution-chain/10", "{\"id\":10}");
-        assertEquals(10, client.getEvolutionChain("10").getId());
+        assertEquals(10, client.getEvolutionChain(10).getId());
     }
 
     private void expectJson(String path, String json) {
