@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import com.ctorres.pokequiz.application.port.out.LogManager;
 import com.ctorres.pokequiz.infrastructure.pokeapi.dto.*;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import org.jspecify.annotations.NonNull;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.ResponseEntity;
@@ -25,11 +26,17 @@ public class PokeApiClient {
     private final RestClient client;
     private final ApiConfig apiConfig;
     private final LogManager log;
+    private final CircuitBreaker circuitBreaker;
 
-    public PokeApiClient(RestClient client, ApiConfig apiConfig, LogManager log) {
+    public PokeApiClient(
+            RestClient client,
+            ApiConfig apiConfig,
+            LogManager log,
+            CircuitBreaker circuitBreaker) {
         this.client = client;
         this.apiConfig = apiConfig;
         this.log = log;
+        this.circuitBreaker = circuitBreaker;
     }
 
     @Cacheable(
@@ -41,9 +48,9 @@ public class PokeApiClient {
     public Pokemon getPokemon(String pokemonName) {
 
         try {
-            String url = apiConfig.getBaseUrl() 
-                    + apiConfig.getEndpointGetPokemon() 
-                    + "/" 
+            String url = apiConfig.getBaseUrl()
+                    + apiConfig.getEndpointGetPokemon()
+                    + "/"
                     + normalize(pokemonName);
 
             ResponseEntity<Pokemon> response = getResponse(url, Pokemon.class);
@@ -64,8 +71,8 @@ public class PokeApiClient {
     public GenericList getAllPokemon() {
 
         try {
-            String url = apiConfig.getBaseUrl() 
-                    + apiConfig.getEndpointGetPokemon() 
+            String url = apiConfig.getBaseUrl()
+                    + apiConfig.getEndpointGetPokemon()
                     + "?limit=1500";
 
             return getGenericList(url);
@@ -79,8 +86,8 @@ public class PokeApiClient {
     public GenericList getAllTypes() {
 
         try {
-            String url = apiConfig.getBaseUrl() 
-                    + apiConfig.getEndpointGetType() 
+            String url = apiConfig.getBaseUrl()
+                    + apiConfig.getEndpointGetType()
                     + "?limit=30";
 
             ResponseEntity<GenericList> response = getResponse(url, GenericList.class);
@@ -110,9 +117,9 @@ public class PokeApiClient {
     public Type getType(String typeName) {
 
         try {
-            String url = apiConfig.getBaseUrl() 
-                    + apiConfig.getEndpointGetType() 
-                    + "/" 
+            String url = apiConfig.getBaseUrl()
+                    + apiConfig.getEndpointGetType()
+                    + "/"
                     + normalize(typeName);
 
             ResponseEntity<Type> response = getResponse(url, Type.class);
@@ -137,8 +144,8 @@ public class PokeApiClient {
     public PokemonSpecie getPokemonSpecieData(String pokemonName) {
 
         try {
-            String url = apiConfig.getBaseUrl() 
-                    + apiConfig.getEndpointGetSpecie() 
+            String url = apiConfig.getBaseUrl()
+                    + apiConfig.getEndpointGetSpecie()
                     + "/"
                     + normalize(pokemonName);
 
@@ -194,10 +201,13 @@ public class PokeApiClient {
     private @NonNull <T> ResponseEntity<T> getResponse(String url, Class<T> bodyType) {
         URI uri = URI.create(url);
         try {
-            var response = client.get()
-                    .uri(uri)
-                    .retrieve()
-                    .toEntity(bodyType);
+            var response = circuitBreaker.executeSupplier(() ->
+                    client.get()
+                            .uri(uri)
+                            .retrieve()
+                            .toEntity(bodyType)
+            );
+
             if (!response.hasBody()) {
                 log.warn("PokeAPI returned an empty response body: path={}, responseType={}, status={}",
                         uri.getRawPath(), bodyType.getSimpleName(), response.getStatusCode().value());
