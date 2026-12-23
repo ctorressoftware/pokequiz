@@ -19,7 +19,7 @@ public class ResilienceConfig {
                 .slidingWindowSize(20)
                 .minimumNumberOfCalls(10)
                 .failureRateThreshold(50)
-                .waitDurationInOpenState(Duration.ofSeconds(30))
+                .waitDurationInOpenState(Duration.ofSeconds(60))
                 .permittedNumberOfCallsInHalfOpenState(3)
                 .ignoreExceptions(HttpClientErrorException.class)
                 .build();
