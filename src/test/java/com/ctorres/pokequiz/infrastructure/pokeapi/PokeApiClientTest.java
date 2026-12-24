@@ -12,6 +12,8 @@ import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -24,10 +26,10 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
 
+@ExtendWith(MockitoExtension.class)
 class PokeApiClientTest {
     private static final String BASE = "https://pokeapi.invalid/api/v2";
     private final LogManager log = mock(LogManager.class);
-    private final CircuitBreaker circuitBreaker = mock(CircuitBreaker.class);
     private MockRestServiceServer server;
     private PokeApiClient client;
 
@@ -42,7 +44,7 @@ class PokeApiClientTest {
         config.setEndpointGetSpecie("/pokemon-species");
         config.setEndpointGetColors("/pokemon-color");
         config.setEndpointGetEvolutionChain("/evolution-chain");
-        client = new PokeApiClient(builder.build(), config, log, circuitBreaker);
+        client = new PokeApiClient(builder.build(), config, log, CircuitBreaker.ofDefaults("test"));
     }
 
     @AfterEach

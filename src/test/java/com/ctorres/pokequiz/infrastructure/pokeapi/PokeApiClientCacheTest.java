@@ -5,6 +5,7 @@ import com.ctorres.pokequiz.domain.exception.PokemonNotFoundException;
 import com.ctorres.pokequiz.infrastructure.config.ApiConfig;
 import com.ctorres.pokequiz.infrastructure.config.CacheConfig;
 import com.ctorres.pokequiz.infrastructure.pokeapi.exception.PokemonClientException;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -87,7 +88,8 @@ class PokeApiClientCacheTest {
                 .withUserConfiguration(CacheConfig.class, PokeApiClient.class)
                 .withBean(ApiConfig.class, () -> api)
                 .withBean(RestClient.class, builder::build)
-                .withBean(LogManager.class, () -> mock(LogManager.class));
+                .withBean(LogManager.class, () -> mock(LogManager.class))
+                .withBean(CircuitBreaker.class, () -> CircuitBreaker.ofDefaults("test"));
     }
 
     @AfterEach
