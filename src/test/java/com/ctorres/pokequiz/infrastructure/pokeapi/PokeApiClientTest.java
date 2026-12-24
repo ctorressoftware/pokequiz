@@ -6,6 +6,9 @@ import com.ctorres.pokequiz.domain.exception.PokemonSpecieNotFoundException;
 import com.ctorres.pokequiz.domain.exception.TypesNotFoundException;
 import com.ctorres.pokequiz.infrastructure.config.ApiConfig;
 import com.ctorres.pokequiz.infrastructure.pokeapi.exception.PokemonClientException;
+
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +27,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 class PokeApiClientTest {
     private static final String BASE = "https://pokeapi.invalid/api/v2";
     private final LogManager log = mock(LogManager.class);
+    private final CircuitBreaker circuitBreaker = mock(CircuitBreaker.class);
     private MockRestServiceServer server;
     private PokeApiClient client;
 
@@ -38,7 +42,7 @@ class PokeApiClientTest {
         config.setEndpointGetSpecie("/pokemon-species");
         config.setEndpointGetColors("/pokemon-color");
         config.setEndpointGetEvolutionChain("/evolution-chain");
-        client = new PokeApiClient(builder.build(), config, log);
+        client = new PokeApiClient(builder.build(), config, log, circuitBreaker);
     }
 
     @AfterEach
